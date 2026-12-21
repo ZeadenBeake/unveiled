@@ -57,13 +57,14 @@ public final class ModItems {
             })
             .build());
 
+    /** A flashlight with a fresh disposable battery already installed. */
     public static ItemStack chargedFlashlight() {
         return charged(FLASHLIGHT.get());
     }
 
     private static ItemStack charged(Item light) {
         ItemStack stack = new ItemStack(light);
-        stack.set(ModComponents.ENERGY.get(), FlashlightEnergy.internalCapacity());
+        FlashlightEnergy.setBattery(stack, chargedBattery());
         return stack;
     }
 

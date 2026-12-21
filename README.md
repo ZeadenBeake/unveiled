@@ -12,16 +12,14 @@ light blocks are involved, so it's a real directional cone that follows your han
 ## Features
 
 - **Flashlight**: right-click to toggle. Drains FE while lit (default 2 FE/tick) and clicks off when it runs dry.
-- **Two power sources**; an installed battery replaces the internal buffer (so a 50,000 FE battery gives a 50,000 FE
-  light, not 60,000), and the buffer's charge is kept for when the battery comes out:
-  - an **internal buffer** (default 10,000 FE), and
-  - an optional **battery slot** that accepts **any item exposing the standard NeoForge FE item capability**
-    (`Capabilities.EnergyStorage.ITEM`). That's the common interface tech mods use, so Mekanism energy tablets and
-    other mods' rechargeable batteries just work (tested against Mekanism 10.7.19) and stay installed as they drain.
+- **Needs an external battery.** The flashlight and headlamp store no power of their own. They run on an installed
+  battery: **any item exposing the standard NeoForge FE item capability** (`Capabilities.EnergyStorage.ITEM`). That's
+  the common interface tech mods use, so Mekanism energy tablets and other mods' rechargeable batteries just work
+  (tested against Mekanism 10.7.19) and stay installed as they drain. Without a battery they do nothing.
 - **Disposable Flashlight Battery**: a craftable, pre-charged (default 50,000 FE) battery so the mod works on its own.
   It is not rechargeable and is used up when empty.
-- **Charge it with anything that speaks FE.** The flashlight exposes an FE item capability that charges the installed
-  rechargeable battery, or the internal buffer when no battery is installed. It can't be drained from the outside.
+- **Charge it with anything that speaks FE.** The flashlight exposes an FE item capability that passes charge on to the
+  installed rechargeable battery. It can't be drained from the outside.
 - **Bundle-style battery slot** (no GUI): in any inventory screen, right-click a battery onto the flashlight (or the
   flashlight onto a battery) to install it. Right-click the flashlight with an empty cursor to take the battery out.
 - Energy bar on the item, tooltip with charge and battery info.
@@ -31,8 +29,8 @@ light blocks are involved, so it's a real directional cone that follows your han
 
 A lamp worn on the head: a wider, shorter-range beam than the flashlight (55° cone, 14 blocks by default) from your
 forehead. Right-click to wear it in the head slot like a helmet, then toggle it with the **Toggle Headlamp** key
-(default `H`; rebind it, with modifiers if you like, in Controls under Unveiled). It runs on the same FE buffer and
-battery slot as the flashlight, at half the drain by default.
+(default `H`; rebind it, with modifiers if you like, in Controls under Unveiled). It uses the same battery slot as the
+flashlight, at half the drain by default.
 
 - **Accessories (optional):** if [Accessories](https://modrinth.com/mod/accessories) is installed, the headlamp also
   fits its `hat` slot and works from there. Nothing is required; without it only the head slot is used.
@@ -86,7 +84,7 @@ If you use Iris, see Veil's notes on its light compat.
 
 ## Configuration
 
-- `unveiled-server.toml` (synced to clients): `flashlightCapacity`, `batteryCapacity`, `transferRate`,
+- `unveiled-server.toml` (synced to clients): `batteryCapacity`, `transferRate`,
   `energyPerTick`, `headlampEnergyPerTick`.
 - `unveiled-client.toml`: beam `range`, `coneAngle`, `edgeSoftness`, `brightness`, `blockShadows` (Veil's cheap
   block-based occlusion), `beamVisibility` (in-air volumetric haze; 0 = off); headlamp `range`, `coneAngle`,

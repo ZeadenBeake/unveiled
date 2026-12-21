@@ -44,7 +44,8 @@ public abstract class PoweredLightItem extends Item {
     public static void toggle(Level level, Player player, ItemStack stack) {
         boolean wasActive = stack.getOrDefault(ModComponents.ACTIVE.get(), false);
         if (!wasActive && FlashlightEnergy.stored(stack) <= 0) {
-            player.displayClientMessage(Component.translatable("message.unveiled.no_power")
+            boolean noBattery = FlashlightEnergy.getBattery(stack).isEmpty();
+            player.displayClientMessage(Component.translatable(noBattery ? "message.unveiled.no_battery" : "message.unveiled.no_power")
                     .withStyle(ChatFormatting.RED), true);
             level.playSound(null, player.blockPosition(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.5f, 1.4f);
         } else {
@@ -127,7 +128,7 @@ public abstract class PoweredLightItem extends Item {
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        return FlashlightEnergy.stored(stack) < FlashlightEnergy.capacity(stack);
+        return FlashlightEnergy.stored(stack) < FlashlightEnergy.capacity(stack); // false with no battery: 0 < 0
     }
 
     @Override
@@ -143,8 +144,6 @@ public abstract class PoweredLightItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.unveiled.energy",
-                FlashlightEnergy.stored(stack), FlashlightEnergy.capacity(stack)).withStyle(ChatFormatting.GRAY));
         ItemStack battery = FlashlightEnergy.getBattery(stack);
         if (battery.isEmpty()) {
             tooltip.add(Component.translatable("tooltip.unveiled.no_battery").withStyle(ChatFormatting.DARK_GRAY));

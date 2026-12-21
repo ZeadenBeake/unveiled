@@ -6,7 +6,6 @@ public final class UnveiledConfig {
     public static final ModConfigSpec SERVER_SPEC;
     public static final ModConfigSpec CLIENT_SPEC;
 
-    private static final ModConfigSpec.IntValue FLASHLIGHT_CAPACITY;
     private static final ModConfigSpec.IntValue BATTERY_CAPACITY;
     private static final ModConfigSpec.IntValue BATTERY_TRANSFER;
     private static final ModConfigSpec.IntValue ENERGY_PER_TICK;
@@ -32,15 +31,13 @@ public final class UnveiledConfig {
     static {
         ModConfigSpec.Builder server = new ModConfigSpec.Builder();
         server.push("energy");
-        FLASHLIGHT_CAPACITY = server.comment("FE the flashlight itself can store (its internal buffer).")
-                .defineInRange("flashlightCapacity", 10_000, 0, Integer.MAX_VALUE);
         BATTERY_CAPACITY = server.comment("FE the Flashlight Battery item can store.")
                 .defineInRange("batteryCapacity", 50_000, 1, Integer.MAX_VALUE);
-        BATTERY_TRANSFER = server.comment("Max FE per tick the battery item accepts/gives, and max FE per tick the flashlight accepts.")
+        BATTERY_TRANSFER = server.comment("Max FE per tick the battery item accepts/gives, and max FE per tick a light passes on to its installed battery.")
                 .defineInRange("transferRate", 1_000, 1, Integer.MAX_VALUE);
         ENERGY_PER_TICK = server.comment("FE drained per tick while the flashlight is on (20 ticks = 1 second).")
                 .defineInRange("energyPerTick", 2, 0, 100_000);
-        HEADLAMP_ENERGY_PER_TICK = server.comment("FE drained per tick while the headlamp is on. It shares the flashlight's buffer size and battery rules.")
+        HEADLAMP_ENERGY_PER_TICK = server.comment("FE drained per tick while the headlamp is on.")
                 .defineInRange("headlampEnergyPerTick", 1, 0, 100_000);
         server.pop();
         SERVER_SPEC = server.build();
@@ -87,10 +84,6 @@ public final class UnveiledConfig {
     }
 
     // Config values throw if read before the config has loaded (e.g. tooltips in the main menu), so guard.
-    public static int flashlightCapacity() {
-        return SERVER_SPEC.isLoaded() ? FLASHLIGHT_CAPACITY.getAsInt() : 10_000;
-    }
-
     public static int batteryCapacity() {
         return SERVER_SPEC.isLoaded() ? BATTERY_CAPACITY.getAsInt() : 50_000;
     }

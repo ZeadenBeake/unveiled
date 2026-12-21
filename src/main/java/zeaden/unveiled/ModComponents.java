@@ -13,7 +13,7 @@ public final class ModComponents {
     public static final DeferredRegister<DataComponentType<?>> REGISTER =
             DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, UnveiledMod.MOD_ID);
 
-    /** FE stored in the item itself (the flashlight's internal buffer, or a battery's charge). */
+    /** FE stored in a battery item. */
     public static final Supplier<DataComponentType<Integer>> ENERGY = REGISTER.register("energy",
             () -> DataComponentType.<Integer>builder()
                     .persistent(Codec.intRange(0, Integer.MAX_VALUE))
