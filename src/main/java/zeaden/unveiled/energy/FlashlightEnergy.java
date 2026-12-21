@@ -12,10 +12,11 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import java.util.List;
 
 /**
- * All of the flashlight's power bookkeeping. A flashlight has two sources of FE:
+ * All of the power bookkeeping for the flashlight and headlamp. A light runs on one of two sources of FE:
  * <ol>
- *   <li>its own internal buffer (the {@code unveiled:energy} component), which is used first, and</li>
- *   <li>an optional installed battery: any item exposing the standard FE item capability.</li>
+ *   <li>its own internal buffer (the {@code unveiled:energy} component), or</li>
+ *   <li>an installed battery (any item exposing the standard FE item capability), which replaces the internal buffer
+ *       while it is installed, so the light's capacity is the battery's own.</li>
  * </ol>
  */
 public final class FlashlightEnergy {
@@ -68,21 +69,23 @@ public final class FlashlightEnergy {
     }
 
     // ---- totals -------------------------------------------------------------------------------------------------
+    // With a battery installed the light runs on it alone, and the internal buffer sits idle (its charge is kept and
+    // comes back into use when the battery is taken out). Otherwise the light runs on its internal buffer.
 
     public static int stored(ItemStack flashlight) {
-        return (int) Math.min(Integer.MAX_VALUE,
-                (long) internalStored(flashlight) + batteryStored(getBattery(flashlight)));
+        ItemStack battery = getBattery(flashlight);
+        return battery.isEmpty() ? internalStored(flashlight) : batteryStored(battery);
     }
 
     public static int capacity(ItemStack flashlight) {
-        return (int) Math.min(Integer.MAX_VALUE,
-                (long) internalCapacity() + batteryCapacity(getBattery(flashlight)));
+        ItemStack battery = getBattery(flashlight);
+        return battery.isEmpty() ? internalCapacity() : batteryCapacity(battery);
     }
 
     // ---- transfer -----------------------------------------------------------------------------------------------
 
     /**
-     * Consumes up to {@code amount} FE, internal buffer first and then the battery.
+     * Consumes up to {@code amount} FE from the installed battery, or from the internal buffer if there is none.
      *
      * @return the FE actually consumed
      */
@@ -90,29 +93,29 @@ public final class FlashlightEnergy {
         if (amount <= 0) {
             return 0;
         }
-        int fromInternal = Math.min(internalStored(flashlight), amount);
-        if (fromInternal > 0) {
-            flashlight.set(ModComponents.ENERGY.get(), internalStored(flashlight) - fromInternal);
-        }
-        int remaining = amount - fromInternal;
-        int fromBattery = 0;
-        if (remaining > 0) {
-            ItemStack battery = getBattery(flashlight);
-            IEnergyStorage storage = battery.isEmpty() ? null : battery.getCapability(Capabilities.EnergyStorage.ITEM);
-            if (storage != null) {
-                fromBattery = storage.extractEnergy(remaining, false);
-                if (fromBattery > 0) {
-                    // A spent disposable battery is used up; rechargeable ones from other mods stay installed.
-                    boolean spent = battery.getItem() instanceof BatteryItem && batteryStored(battery) <= 0;
-                    setBattery(flashlight, spent ? ItemStack.EMPTY : battery); // write the modified copy back
-                }
+        ItemStack battery = getBattery(flashlight);
+        if (battery.isEmpty()) {
+            int fromInternal = Math.min(internalStored(flashlight), amount);
+            if (fromInternal > 0) {
+                flashlight.set(ModComponents.ENERGY.get(), internalStored(flashlight) - fromInternal);
             }
+            return fromInternal;
         }
-        return fromInternal + fromBattery;
+        IEnergyStorage storage = battery.getCapability(Capabilities.EnergyStorage.ITEM);
+        if (storage == null) {
+            return 0;
+        }
+        int fromBattery = storage.extractEnergy(amount, false);
+        if (fromBattery > 0) {
+            // A spent disposable battery is used up; rechargeable ones from other mods stay installed.
+            boolean spent = battery.getItem() instanceof BatteryItem && batteryStored(battery) <= 0;
+            setBattery(flashlight, spent ? ItemStack.EMPTY : battery); // write the modified copy back
+        }
+        return fromBattery;
     }
 
     /**
-     * Charges the internal buffer first, then the installed battery.
+     * Charges the installed battery, or the internal buffer if there is none.
      *
      * @return the FE actually accepted
      */
@@ -120,23 +123,23 @@ public final class FlashlightEnergy {
         if (amount <= 0) {
             return 0;
         }
-        int space = Math.max(0, internalCapacity() - internalStored(flashlight));
-        int toInternal = Math.min(Math.min(amount, space), UnveiledConfig.batteryTransfer());
-        if (toInternal > 0 && !simulate) {
-            flashlight.set(ModComponents.ENERGY.get(), internalStored(flashlight) + toInternal);
-        }
-        int remaining = Math.min(amount, UnveiledConfig.batteryTransfer()) - toInternal;
-        int toBattery = 0;
-        if (remaining > 0) {
-            ItemStack battery = getBattery(flashlight);
-            IEnergyStorage storage = battery.isEmpty() ? null : battery.getCapability(Capabilities.EnergyStorage.ITEM);
-            if (storage != null && storage.canReceive()) {
-                toBattery = storage.receiveEnergy(remaining, simulate);
-                if (toBattery > 0 && !simulate) {
-                    setBattery(flashlight, battery);
-                }
+        int limited = Math.min(amount, UnveiledConfig.batteryTransfer());
+        ItemStack battery = getBattery(flashlight);
+        if (battery.isEmpty()) {
+            int toInternal = Math.min(limited, Math.max(0, internalCapacity() - internalStored(flashlight)));
+            if (toInternal > 0 && !simulate) {
+                flashlight.set(ModComponents.ENERGY.get(), internalStored(flashlight) + toInternal);
             }
+            return toInternal;
         }
-        return toInternal + toBattery;
+        IEnergyStorage storage = battery.getCapability(Capabilities.EnergyStorage.ITEM);
+        if (storage == null || !storage.canReceive()) {
+            return 0;
+        }
+        int toBattery = storage.receiveEnergy(limited, simulate);
+        if (toBattery > 0 && !simulate) {
+            setBattery(flashlight, battery);
+        }
+        return toBattery;
     }
 }

@@ -12,15 +12,16 @@ light blocks are involved, so it's a real directional cone that follows your han
 ## Features
 
 - **Flashlight**: right-click to toggle. Drains FE while lit (default 2 FE/tick) and clicks off when it runs dry.
-- **Two power sources**, used internal-buffer-first:
+- **Two power sources**; an installed battery replaces the internal buffer (so a 50,000 FE battery gives a 50,000 FE
+  light, not 60,000), and the buffer's charge is kept for when the battery comes out:
   - an **internal buffer** (default 10,000 FE), and
   - an optional **battery slot** that accepts **any item exposing the standard NeoForge FE item capability**
     (`Capabilities.EnergyStorage.ITEM`). That's the common interface tech mods use, so Mekanism energy tablets and
     other mods' rechargeable batteries just work (tested against Mekanism 10.7.19) and stay installed as they drain.
 - **Disposable Flashlight Battery**: a craftable, pre-charged (default 50,000 FE) battery so the mod works on its own.
   It is not rechargeable and is used up when empty.
-- **Charge it with anything that speaks FE.** The flashlight exposes an FE item capability that fills the internal
-  buffer first and then an installed rechargeable battery. It can't be drained from the outside.
+- **Charge it with anything that speaks FE.** The flashlight exposes an FE item capability that charges the installed
+  rechargeable battery, or the internal buffer when no battery is installed. It can't be drained from the outside.
 - **Bundle-style battery slot** (no GUI): in any inventory screen, right-click a battery onto the flashlight (or the
   flashlight onto a battery) to install it. Right-click the flashlight with an empty cursor to take the battery out.
 - Energy bar on the item, tooltip with charge and battery info.
