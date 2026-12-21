@@ -2,6 +2,10 @@ package zeaden.unveiled.client;
 
 import zeaden.unveiled.UnveiledConfig;
 import zeaden.unveiled.UnveiledMod;
+import zeaden.unveiled.entity.FlareBurn;
+import zeaden.unveiled.item.FlashlightItem;
+import zeaden.unveiled.item.HeadlampItem;
+import zeaden.unveiled.item.NightVisionGogglesItem;
 import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.api.client.render.light.data.PointLightData;
 import foundry.veil.api.client.render.light.renderer.LightRenderHandle;
@@ -10,6 +14,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -29,8 +34,7 @@ import java.util.List;
 /**
  * A rough sense of touch for the dark. Nothing here is a light source in the world, and nobody else sees it: a short-lived
  * pale patch (a faint client-side Veil light) where each foot comes down, where you land, where you bump into a wall or
- * knock your head, and on the surface you punch or mine. They fade out as the surroundings get brighter, so in daylight
- * or a lit room they do nothing.
+ * knock your head, and on the surface you punch or mine. They only exist in complete darkness (see {@link #darkness}).
  */
 @EventBusSubscriber(modid = UnveiledMod.MOD_ID, value = Dist.CLIENT)
 public final class TouchSense {
@@ -57,6 +61,9 @@ public final class TouchSense {
 
     private static final List<Pulse> PULSES = new ArrayList<>();
 
+    /** How dark it is for the player, 0 to 1, worked out once a tick (see {@link #darkness}). */
+    private static float dark;
+
     private static Vec3 lastPos;
     private static double stride;
     private static boolean rightFoot;
@@ -82,8 +89,10 @@ public final class TouchSense {
         }
         if (player == null || level == null || player.isSpectator()) {
             lastPos = null;
+            dark = 0f;
             return;
         }
+        dark = darkness(level, player);
         float echoes = UnveiledConfig.touchEchoes();
         if (!UnveiledConfig.touchEnabled() || echoes <= 0f) {
             lastPos = player.position();
@@ -216,7 +225,6 @@ public final class TouchSense {
             return;
         }
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        float dark = darkness(level, player.blockPosition());
 
         for (Pulse pulse : PULSES) {
             float t = (pulse.age + partialTick) / pulse.duration;
@@ -239,9 +247,27 @@ public final class TouchSense {
         }
     }
 
-    /** 1 in the pitch dark, falling to 0 as the surroundings get ordinarily lit (vanilla light level 2 and below is dark). */
-    private static float darkness(ClientLevel level, BlockPos pos) {
-        return Mth.clamp((8 - level.getMaxLocalRawBrightness(pos)) / 6f, 0f, 1f);
+    /**
+     * 1 in complete darkness, 0 as soon as there is any light to see by. Worn, switched-on night vision goggles count as
+     * light (the patches would only blow the sensors out), and so does your own flashlight or headlamp and any burning
+     * flare nearby, none of which show up in the vanilla light level because they are Veil lights.
+     */
+    private static float darkness(ClientLevel level, LocalPlayer player) {
+        if (!NightVisionGogglesItem.getActive(player).isEmpty()
+                || FlashlightItem.getEmittingHand(player) != null
+                || !HeadlampItem.getEmitting(player).isEmpty()) {
+            return 0f;
+        }
+        Vec3 eye = player.getEyePosition();
+        for (Entity entity : level.entitiesForRendering()) {
+            if (entity instanceof FlareBurn burn && !entity.isRemoved() && entity.distanceToSqr(eye) < 24.0 * 24.0
+                    && FlareBurn.brightnessAt(burn.getAgeTicks(0f), false, entity.getId()) > 0.05f) {
+                return 0f;
+            }
+        }
+        int light = Math.max(level.getMaxLocalRawBrightness(player.blockPosition()),
+                level.getMaxLocalRawBrightness(BlockPos.containing(eye)));
+        return Mth.clamp(1f - light / 3f, 0f, 1f);
     }
 
     @SubscribeEvent

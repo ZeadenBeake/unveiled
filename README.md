@@ -67,9 +67,10 @@ Tuning (client config `night_vision`): `gain`, `tunnelRadius`, `glare`, `overloa
 
 Even with no light at all, you can feel your way around. In the dark, brief pale patches (grayscale, a second or so)
 show up where each foot comes down, where you land, where you bump into a wall or knock your head, and on the surface
-you punch or mine. It is a client-only effect (nobody else sees it), it fades out wherever the surroundings are lit,
-and it works with or without the goggles. Client config `touch`: `enabled` and `echoes` (brightness, 0 turns the
-patches off).
+you punch or mine. It is a client-only effect (nobody else sees it), and only for complete darkness: any light at all
+turns it off, including your own flashlight or headlamp, a burning flare nearby, and night vision goggles that are on
+(they would just be blown out by it). Client config `touch`: `enabled` and `echoes` (brightness, 0 turns the patches
+off).
 
 ### Flarrows
 
