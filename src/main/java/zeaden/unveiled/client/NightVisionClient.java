@@ -62,6 +62,10 @@ public final class NightVisionClient {
         pipeline.getUniformSafe("NvTunnel").setFloat(UnveiledConfig.nightVisionTunnel());
         pipeline.getUniformSafe("NvGlare").setFloat(UnveiledConfig.nightVisionGlare());
         pipeline.getUniformSafe("NvGrain").setFloat(UnveiledConfig.nightVisionGrain());
+        pipeline.getUniformSafe("NvStarlight").setFloat(UnveiledConfig.nightVisionStarlight());
+        pipeline.getUniformSafe("NvStarRange").setFloat(UnveiledConfig.nightVisionStarlightRange());
+        pipeline.getUniformSafe("NvNear").setFloat(0.05f);
+        pipeline.getUniformSafe("NvFar").setFloat(Minecraft.getInstance().gameRenderer.getDepthFar());
         pipeline.getUniformSafe("NvTime").setFloat((System.nanoTime() / 1_000_000L % 100_000L) / 1000f);
         pipeline.getUniformSafe("NvResolution").setVector(target.width, target.height);
     }

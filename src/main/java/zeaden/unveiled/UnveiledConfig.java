@@ -28,6 +28,8 @@ public final class UnveiledConfig {
     private static final ModConfigSpec.DoubleValue NV_TUNNEL;
     private static final ModConfigSpec.DoubleValue NV_GLARE;
     private static final ModConfigSpec.DoubleValue NV_GRAIN;
+    private static final ModConfigSpec.DoubleValue NV_STARLIGHT;
+    private static final ModConfigSpec.DoubleValue NV_STARLIGHT_RANGE;
 
     private static final ModConfigSpec.DoubleValue FLARE_RADIUS;
     private static final ModConfigSpec.DoubleValue FLARE_BRIGHTNESS;
@@ -85,6 +87,12 @@ public final class UnveiledConfig {
                 .defineInRange("glare", 1.0, 0.0, 3.0);
         NV_GRAIN = client.comment("Strength of the image noise.")
                 .defineInRange("grain", 0.12, 0.0, 0.5);
+        NV_STARLIGHT = client.comment("Where there is no light at all (the True Darkness mod, say) the goggles have nothing to amplify, so they",
+                        "fall back on a faint picture built from the depth buffer: outlines and shapes, no textures.",
+                        "How bright that is. 0 turns it off.")
+                .defineInRange("starlight", 0.4, 0.0, 1.0);
+        NV_STARLIGHT_RANGE = client.comment("How far that fallback picture reaches, in blocks. Beyond about twice this it is lost in the dark.")
+                .defineInRange("starlightRange", 24.0, 2.0, 128.0);
         client.pop();
         client.push("flare");
         FLARE_RADIUS = client.comment("How far a flare's light reaches at full brightness, in blocks.")
@@ -133,6 +141,14 @@ public final class UnveiledConfig {
 
     public static float nightVisionGlare() {
         return CLIENT_SPEC.isLoaded() ? NV_GLARE.get().floatValue() : 1f;
+    }
+
+    public static float nightVisionStarlight() {
+        return CLIENT_SPEC.isLoaded() ? NV_STARLIGHT.get().floatValue() : 0.4f;
+    }
+
+    public static float nightVisionStarlightRange() {
+        return CLIENT_SPEC.isLoaded() ? NV_STARLIGHT_RANGE.get().floatValue() : 24f;
     }
 
     public static float nightVisionGrain() {
