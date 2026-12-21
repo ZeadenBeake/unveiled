@@ -59,13 +59,13 @@ float spikes() {
     for (int d = 0; d < 8; d++) {
         float a = float(d) * 0.7853982;
         vec2 dir = vec2(cos(a), sin(a));
-        int steps = (d % 2 == 0) ? 28 : 14;
-        for (int i = 1; i <= 28; i++) {
+        int steps = (d % 2 == 0) ? 44 : 22;
+        for (int i = 1; i <= 44; i++) {
             if (i > steps) {
                 break;
             }
             float f = float(i) / float(steps);
-            float core = texture(NvBright1, texCoord + dir * float(i) * 9.0 * px).g;
+            float core = texture(NvBright1, texCoord + dir * float(i) * 5.0 * px).g;
             best = max(best, core * (1.0 - f) * (1.0 - f));
         }
     }
@@ -106,7 +106,7 @@ void main() {
 
     // Overload: bright things flood the sensor, and the picture whites out toward the cap. Cores also throw star spikes.
     float overload = smoothstep(0.0, 1.0, overloadLevel() * NvGlare);
-    overload = max(overload, clamp(spikes() * 1.6, 0.0, 1.0) * NvStar);
+    overload = max(overload, clamp(spikes() * 4.0, 0.0, 1.0) * NvStar);
     seen = mix(seen, max(seen, NvOverload), overload);
 
     float noise = hash(texCoord * NvResolution + fract(NvTime) * 97.0) - 0.5;
@@ -115,6 +115,7 @@ void main() {
     vec2 d = (texCoord - 0.5) * vec2(NvResolution.x / NvResolution.y, 1.0);
     seen *= 1.0 - smoothstep(NvTunnel, NvTunnel + 0.2, length(d));
 
-    vec3 phosphor = vec3(0.12, 1.0, 0.28) * seen;
+    // The green washes out toward a pale white where the sensors are overloaded.
+    vec3 phosphor = mix(vec3(0.12, 1.0, 0.28), vec3(0.85, 1.0, 0.88), overload * overload) * seen;
     fragColor = vec4(mix(scene, phosphor, NvIntensity), 1.0);
 }
