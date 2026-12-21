@@ -36,14 +36,27 @@ float hash(vec2 p) {
     return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
+// The glare buffers are tiny, so read them through a 3x3 tent filter: plain bilinear would show their cell grid.
+vec2 smoothRead(sampler2D tex) {
+    vec2 t = 1.5 / vec2(textureSize(tex, 0));
+    vec2 sum = vec2(0.0);
+    for (int y = -1; y <= 1; y++) {
+        for (int x = -1; x <= 1; x++) {
+            float w = (2.0 - abs(float(x))) * (2.0 - abs(float(y)));
+            sum += w * texture(tex, texCoord + vec2(float(x), float(y)) * t).rg;
+        }
+    }
+    return sum / 16.0;
+}
+
 // How overloaded the sensors are at this pixel, from the blurred bright buffers (see nv_bright.fsh). Lit surfaces blind
-// the area around them; a near-white core blinds a lot more, and a big one the whole view.
+// the area around them; a near-white core blinds far more, and out to a wide halo even from a small one.
 float glare() {
-    vec2 b2 = texture(NvBright2, texCoord).rg;
-    vec2 b3 = texture(NvBright3, texCoord).rg;
-    vec2 b4 = texture(NvBright4, texCoord).rg;
-    float lit = b2.r * 0.9 + b3.r * 1.6 + b4.r * 2.5;
-    float core = b2.g * 30.0 + b3.g * 120.0 + b4.g * 600.0;
+    vec2 b2 = smoothRead(NvBright2);
+    vec2 b3 = smoothRead(NvBright3);
+    vec2 b4 = smoothRead(NvBright4);
+    float lit = b2.r * 1.5 + b3.r * 2.5 + b4.r * 3.5;
+    float core = b2.g * 16.0 + b3.g * 130.0 + b4.g * 1500.0;
     return lit + core;
 }
 
@@ -81,7 +94,7 @@ void main() {
 
     // Overload: looking at (or next to) something bright floods the sensor, and the picture whites out toward the cap.
     float self = smoothstep(0.2, 0.55, luma(scene));
-    float overload = smoothstep(0.0, 0.6, (glare() + self * 1.2) * NvGlare);
+    float overload = smoothstep(0.0, 0.5, (glare() + self * 1.2) * NvGlare);
     seen = mix(seen, max(seen, NvOverload), overload);
 
     float noise = hash(texCoord * NvResolution + fract(NvTime) * 97.0) - 0.5;
