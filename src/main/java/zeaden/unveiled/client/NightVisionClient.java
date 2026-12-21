@@ -65,9 +65,10 @@ public final class NightVisionClient {
         long now = System.nanoTime();
         float dt = lastFrameNanos == 0 ? 0.016f : Mth.clamp((now - lastFrameNanos) / 1_000_000_000f, 0f, 0.1f);
         lastFrameNanos = now;
-        // The blindness rises fast and recovers slowly, at a rate that doesn't depend on the frame rate.
+        // The blindness rises fast and drains slowly (see nv_glare.fsh), at a rate that doesn't depend on the frame rate.
         pipeline.getUniformSafe("NvAttack").setFloat(1f - (float) Math.exp(-dt / 0.12f));
-        pipeline.getUniformSafe("NvRelease").setFloat(1f - (float) Math.exp(-dt / 0.45f));
+        pipeline.getUniformSafe("NvDt").setFloat(dt);
+        pipeline.getUniformSafe("NvRecovery").setFloat(UnveiledConfig.nightVisionRecovery());
         pipeline.getUniformSafe("NvStar").setFloat(UnveiledConfig.nightVisionStarSpikes());
         pipeline.getUniformSafe("NvOverload").setFloat(UnveiledConfig.nightVisionOverload());
         pipeline.getUniformSafe("NvGrain").setFloat(UnveiledConfig.nightVisionGrain());

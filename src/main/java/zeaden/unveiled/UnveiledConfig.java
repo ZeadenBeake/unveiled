@@ -30,6 +30,7 @@ public final class UnveiledConfig {
     private static final ModConfigSpec.DoubleValue NV_GRAIN;
     private static final ModConfigSpec.DoubleValue NV_OVERLOAD_CAP;
     private static final ModConfigSpec.DoubleValue NV_STAR;
+    private static final ModConfigSpec.DoubleValue NV_RECOVERY;
     private static final ModConfigSpec.DoubleValue NV_STARLIGHT;
     private static final ModConfigSpec.DoubleValue NV_STARLIGHT_RANGE;
 
@@ -90,6 +91,10 @@ public final class UnveiledConfig {
         NV_OVERLOAD_CAP = client.comment("How bright the whiteout from bright lights gets: 1 is pure blinding white, lower is a tamer gray.",
                         "Like turning off a flare's flash. The image is still washed out, just not painfully.")
                 .defineInRange("overloadBrightness", 1.0, 0.2, 1.0);
+        NV_RECOVERY = client.comment("How long the goggles take to recover after being blinded, in seconds (a time constant: the whiteout falls to",
+                        "about a third in that time after a full-strength flash; lighter flashes recover faster).",
+                        "Like the sensors burning. Lower it for a quicker recovery.")
+                .defineInRange("recoverySeconds", 8.0, 0.2, 30.0);
         NV_STAR = client.comment("Star spikes: long thin streaks of light that grow from anything bright, even a distant flare.", "0 turns them off.")
                 .defineInRange("starSpikes", 1.0, 0.0, 1.0);
         NV_GRAIN = client.comment("Strength of the image noise.")
@@ -156,6 +161,10 @@ public final class UnveiledConfig {
 
     public static float nightVisionStarlightRange() {
         return CLIENT_SPEC.isLoaded() ? NV_STARLIGHT_RANGE.get().floatValue() : 24f;
+    }
+
+    public static float nightVisionRecovery() {
+        return CLIENT_SPEC.isLoaded() ? NV_RECOVERY.get().floatValue() : 8f;
     }
 
     public static float nightVisionStarSpikes() {

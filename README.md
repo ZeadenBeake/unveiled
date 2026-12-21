@@ -49,7 +49,8 @@ Every sight tech here has a flaw, and the goggles' are:
 - **Glare:** bright things clip to white and bloom into a halo, so flares, flashlight beams, lava and daylight wash the
   view out. Standing near a flare is worse than the dark.
   If the pure white is too much, `overloadBrightness` in the client config caps the whiteout at a tamer gray. Bright cores, even a distant flare, also throw star spikes
-  (`starSpikes`) whose arms grow longer as the light gets closer and bigger, and the whiteout eases in and out instead of flickering.
+  (`starSpikes`) whose arms grow longer as the light gets closer and bigger, and the whiteout comes on fast but fades slowly (about 10 seconds at the default), the longer the harder you were
+  hit, like burnt sensors: an afterimage stays on screen where you were looking while it fades (`recoverySeconds`).
 - **Tunnel vision:** the picture is a circle with black round it, and it's grainy.
 - **Starved:** it amplifies the light that's there. With no light at all (the True Darkness mod, say) it has only a
   faint outline-and-shapes picture built from depth: no textures, and it fades out within a few dozen blocks.
@@ -57,7 +58,7 @@ Every sight tech here has a flaw, and the goggles' are:
 
 Same battery slot as the other lights. Recipe: leather ×3, then amethyst shard / glow ink sac / amethyst shard, then
 iron / redstone / iron. If you wear a pair in both the head slot and an Accessories slot, the head-slot pair counts.
-Tuning (client config `night_vision`): `gain`, `tunnelRadius`, `glare`, `overloadBrightness`, `starSpikes`, `grain`, `starlight`, `starlightRange`; server `nightVisionEnergyPerTick`.
+Tuning (client config `night_vision`): `gain`, `tunnelRadius`, `glare`, `overloadBrightness`, `starSpikes`, `recoverySeconds`, `grain`, `starlight`, `starlightRange`; server `nightVisionEnergyPerTick`.
 
 ### Flarrows
 
