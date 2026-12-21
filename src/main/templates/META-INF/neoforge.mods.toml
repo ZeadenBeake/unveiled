@@ -32,3 +32,11 @@ Lights are real deferred lights drawn by Veil (client side); they do not change 
     versionRange="${veil_version_range}"
     ordering="AFTER"
     side="CLIENT"
+
+# Optional: with Accessories installed, the headlamp can be worn in its "hat" slot.
+[[dependencies.${mod_id}]]
+    modId="accessories"
+    type="optional"
+    versionRange="[1.0,)"
+    ordering="AFTER"
+    side="BOTH"

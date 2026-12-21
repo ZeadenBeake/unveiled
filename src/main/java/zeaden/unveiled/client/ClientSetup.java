@@ -4,6 +4,7 @@ import zeaden.unveiled.FlareColors;
 import zeaden.unveiled.UnveiledMod;
 import zeaden.unveiled.ModEntities;
 import zeaden.unveiled.ModItems;
+import zeaden.unveiled.compat.AccessoriesCompat;
 import zeaden.unveiled.item.PoweredLightItem;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
@@ -27,6 +28,7 @@ public final class ClientSetup {
             ClampedItemPropertyFunction lit = (stack, level, entity, seed) -> PoweredLightItem.isOn(stack) ? 1.0f : 0.0f;
             ItemProperties.register(ModItems.FLASHLIGHT.get(), active, lit);
             ItemProperties.register(ModItems.HEADLAMP.get(), active, lit);
+            AccessoriesCompat.registerClient();
         });
     }
 

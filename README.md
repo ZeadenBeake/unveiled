@@ -26,6 +26,19 @@ light blocks are involved, so it's a real directional cone that follows your han
 - Energy bar on the item, tooltip with charge and battery info.
 - Creative players don't consume power.
 
+### Headlamp
+
+A lamp worn on the head: a wider, shorter-range beam than the flashlight (55° cone, 14 blocks by default) from your
+forehead. Right-click to wear it in the head slot like a helmet, then toggle it with the **Toggle Headlamp** key
+(default `H`; rebind it, with modifiers if you like, in Controls under Unveiled). It runs on the same FE buffer and
+battery slot as the flashlight, at half the drain by default.
+
+- **Accessories (optional):** if [Accessories](https://modrinth.com/mod/accessories) is installed, the headlamp also
+  fits its `hat` slot and works from there. Nothing is required; without it only the head slot is used.
+- **Both slots at once:** if you wear one in the head slot and another in the hat slot, the head-slot one is the
+  headlamp: only it shines, drains and answers the key.
+- Recipe: leather ×3 on top, then iron ingot, glass pane, iron ingot, with redstone below.
+
 ### Flarrows
 
 A flare on an arrow. Fire it from **any bow or crossbow** (it's in the `minecraft:arrows` tag, so modded bows work
@@ -56,6 +69,7 @@ Disposable throwable lights, and a Veil point light that follows each one.
 
 | Item | Pattern |
 |------|---------|
+| Headlamp | leather ×3, then iron / glass pane / iron, redstone below |
 | Flashlight | glass pane / iron, redstone, iron / iron (`" G "`, `"IRI"`, `" I "`) |
 | Flarrows | gunpowder + paper + arrow: 8 (+ dye for dyed); 1 arrow + 8 flares: 8; 8 flarrows + dye: recolor |
 | Flares | gunpowder + paper + stick: 8 flares; add a dye for 8 dyed flares; 8 flares + dye: recolor |
@@ -72,9 +86,10 @@ If you use Iris, see Veil's notes on its light compat.
 ## Configuration
 
 - `unveiled-server.toml` (synced to clients): `flashlightCapacity`, `batteryCapacity`, `transferRate`,
-  `energyPerTick`.
+  `energyPerTick`, `headlampEnergyPerTick`.
 - `unveiled-client.toml`: beam `range`, `coneAngle`, `edgeSoftness`, `brightness`, `blockShadows` (Veil's cheap
-  block-based occlusion), `beamVisibility` (in-air volumetric haze; 0 = off); flare `radius`, `brightness`, `sputter` and `maxLights`.
+  block-based occlusion), `beamVisibility` (in-air volumetric haze; 0 = off); headlamp `range`, `coneAngle`,
+  `edgeSoftness`, `brightness`; flare `radius`, `brightness`, `sputter` and `maxLights`.
 
 ## Building
 

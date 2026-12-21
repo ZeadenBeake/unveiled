@@ -39,6 +39,17 @@ repositories {
     }
 }
 
+repositories {
+    // Accessories (optional integration, compile-only).
+    maven {
+        name = 'WispForest'
+        url = 'https://maven.wispforest.io/releases'
+        content {
+            includeGroup 'io.wispforest'
+        }
+    }
+}
+
 base {
     archivesName = mod_id
 }
@@ -127,6 +138,9 @@ configurations {
 dependencies {
     // Veil provides the deferred light renderer used for the beam.
     implementation "foundry.veil:veil-neoforge-${minecraft_version}:${veil_version}"
+    // Optional: lets the headlamp be worn in the Accessories hat slot. Compile-only and non-transitive; every use
+    // of it is behind a mod-loaded check, see zeaden.unveiled.compat.
+    compileOnly("io.wispforest:accessories-neoforge:${accessories_version}") { transitive = false }
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
