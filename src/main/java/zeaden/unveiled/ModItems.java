@@ -6,6 +6,7 @@ import zeaden.unveiled.item.FlareItem;
 import zeaden.unveiled.item.FlarrowItem;
 import zeaden.unveiled.item.FlashlightItem;
 import zeaden.unveiled.item.HeadlampItem;
+import zeaden.unveiled.item.NightVisionGogglesItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -28,6 +29,8 @@ public final class ModItems {
             ITEMS.registerItem("flashlight", FlashlightItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<HeadlampItem> HEADLAMP =
             ITEMS.registerItem("headlamp", HeadlampItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<NightVisionGogglesItem> NIGHT_VISION =
+            ITEMS.registerItem("night_vision_goggles", NightVisionGogglesItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<BatteryItem> BATTERY =
             ITEMS.registerItem("battery", BatteryItem::new, new Item.Properties().stacksTo(1));
 
@@ -45,6 +48,8 @@ public final class ModItems {
                 output.accept(chargedFlashlight());
                 output.accept(HEADLAMP.get());
                 output.accept(charged(HEADLAMP.get()));
+                output.accept(NIGHT_VISION.get());
+                output.accept(charged(NIGHT_VISION.get()));
                 output.accept(chargedBattery());
                 output.accept(FLARE.get());
                 for (DyeColor dye : DyeColor.values()) {

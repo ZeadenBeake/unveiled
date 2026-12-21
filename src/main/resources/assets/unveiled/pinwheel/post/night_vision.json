@@ -1,0 +1,9 @@
+{
+  "stages": [
+    {
+      "type": "veil:blit",
+      "shader": "unveiled:night_vision",
+      "in": "minecraft:main"
+    }
+  ]
+}

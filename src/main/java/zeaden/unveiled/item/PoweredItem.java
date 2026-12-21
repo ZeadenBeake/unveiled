@@ -18,17 +18,17 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * An item with a Veil light that is switched on and off and runs on FE: the flashlight and the headlamp. It owns the
- * on/off state, the bundle-style battery slot and the energy bar. Subclasses decide how the light is toggled and where
- * it has to be to shine.
+ * A device that is switched on and off and runs on an installed FE battery: the flashlight, the headlamp and the night
+ * vision goggles. It owns the on/off state, the bundle-style battery slot and the energy bar. Subclasses decide how
+ * the device is toggled and where it has to be to work.
  * <p>
- * Batteries are installed like bundle contents: right-click a battery onto the light (or the light onto a battery) in
- * an inventory screen, and right-click the light with an empty cursor to take the battery back out.
+ * Batteries are installed like bundle contents: right-click a battery onto the device (or the device onto a battery)
+ * in an inventory screen, and right-click the device with an empty cursor to take the battery back out.
  */
-public abstract class PoweredLightItem extends Item {
+public abstract class PoweredItem extends Item {
     public static final int BAR_COLOR = 0xFFB000;
 
-    protected PoweredLightItem(Properties properties) {
+    protected PoweredItem(Properties properties) {
         super(properties);
     }
 
@@ -40,7 +40,7 @@ public abstract class PoweredLightItem extends Item {
     /** Language key of the last tooltip line, which says how this light is switched. */
     protected abstract String usageKey();
 
-    /** Server side: flips the light, or complains if there's no power to turn it on with. */
+    /** Server side: flips the device, or complains if there's no power to turn it on with. */
     public static void toggle(Level level, Player player, ItemStack stack) {
         boolean wasActive = stack.getOrDefault(ModComponents.ACTIVE.get(), false);
         if (!wasActive && FlashlightEnergy.stored(stack) <= 0) {

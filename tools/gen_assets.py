@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates the flashlight/headlamp/battery item models and textures. Original work, released under the project's MIT license.
+Generates the flashlight/headlamp/goggles/battery item models and textures. Original work, released under the project's MIT license.
 
     python3 tools/gen_assets.py
 
@@ -94,6 +94,28 @@ HEADLAMP_DISPLAY = {
     "firstperson_righthand": {"rotation": [0, 0, 0], "translation": [0, -3, 2], "scale": [0.5, 0.5, 0.5]},
     "firstperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, -3, 2], "scale": [0.5, 0.5, 0.5]},
     "head": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+}
+
+# ---- night vision goggles ------------------------------------------------------------------------------------------
+# Same head-layer sizing as the headlamp (see above), lower down at eye height: a strap round the head, a bridge, and
+# two tubes on the north (front) face with a lens at the end of each.
+GOGGLES_ELEMENTS = [
+    cube([0.4, 5.4, 0.4], [15.6, 7.8, 1.4], "rubber"),       # front of the strap
+    cube([0.4, 5.4, 14.6], [15.6, 7.8, 15.6], "rubber"),     # back
+    cube([0.4, 5.4, 1.4], [1.4, 7.8, 14.6], "rubber"),       # left
+    cube([14.6, 5.4, 1.4], [15.6, 7.8, 14.6], "rubber"),     # right
+    cube([6.6, 6.0, -0.6], [9.4, 7.2, 0.4], "casing"),       # bridge
+    cube([3.0, 4.8, -2.0], [7.0, 8.6, 0.4], "casing"),       # left tube
+    cube([9.0, 4.8, -2.0], [13.0, 8.6, 0.4], "casing"),      # right tube
+    cube([3.4, 5.2, -2.4], [6.6, 8.2, -2.0], "lens"),        # left lens
+    cube([9.4, 5.2, -2.4], [12.6, 8.2, -2.0], "lens"),       # right lens
+]
+
+GOGGLES_DISPLAY = {
+    **HEADLAMP_DISPLAY,
+    "gui": {"rotation": [30, 225, 0], "translation": [0, 0.5, 0], "scale": [0.95, 0.95, 0.95]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+    "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [0.9, 0.9, 0.9]},
 }
 
 # ---- flashlight ----------------------------------------------------------------------------------------------------
@@ -209,6 +231,9 @@ def main():
     strap = {**base, "rubber": (92, 62, 40), "casing": (150, 156, 166)}
     make_texture(os.path.join(tex_dir, "headlamp_off.png"), {**strap, "lens": (70, 100, 112)}, 3)
     make_texture(os.path.join(tex_dir, "headlamp_on.png"), {**strap, "lens": (255, 247, 210)}, 3)
+    goggles = {**base, "rubber": (46, 50, 46), "casing": (62, 72, 64)}
+    make_texture(os.path.join(tex_dir, "night_vision_goggles_off.png"), {**goggles, "lens": (28, 52, 38)}, 4)
+    make_texture(os.path.join(tex_dir, "night_vision_goggles_on.png"), {**goggles, "lens": (90, 255, 120)}, 4)
     make_texture(os.path.join(tex_dir, "battery.png"),
                  {**base, "casing": (38, 120, 70), "lens": (70, 100, 112), "band": (225, 175, 35), "button": (200, 40, 40)}, 2)
 
@@ -241,6 +266,15 @@ def main():
           {"parent": f"{MODID}:item/headlamp_base",
            "textures": {"0": f"{MODID}:item/headlamp_off", "particle": f"{MODID}:item/headlamp_off"},
            "overrides": [{"predicate": {f"{MODID}:active": 1}, "model": f"{MODID}:item/headlamp_on"}]})
+    write(os.path.join(mdl_dir, "night_vision_goggles_base.json"), {"display": GOGGLES_DISPLAY, "gui_light": "side",
+                                                                    "elements": GOGGLES_ELEMENTS})
+    write(os.path.join(mdl_dir, "night_vision_goggles_on.json"),
+          {"parent": f"{MODID}:item/night_vision_goggles_base",
+           "textures": {"0": f"{MODID}:item/night_vision_goggles_on", "particle": f"{MODID}:item/night_vision_goggles_on"}})
+    write(os.path.join(mdl_dir, "night_vision_goggles.json"),
+          {"parent": f"{MODID}:item/night_vision_goggles_base",
+           "textures": {"0": f"{MODID}:item/night_vision_goggles_off", "particle": f"{MODID}:item/night_vision_goggles_off"},
+           "overrides": [{"predicate": {f"{MODID}:active": 1}, "model": f"{MODID}:item/night_vision_goggles_on"}]})
     write(os.path.join(mdl_dir, "battery.json"),
           {"parent": f"{MODID}:item/upright_display", "elements": BATTERY_ELEMENTS,
            "textures": {"0": f"{MODID}:item/battery", "particle": f"{MODID}:item/battery"}})

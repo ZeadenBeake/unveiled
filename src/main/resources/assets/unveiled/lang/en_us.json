@@ -16,5 +16,8 @@
   "tooltip.unveiled.headlamp_usage": "Wear on your head; toggle with the headlamp key (default H). Right-click a battery onto it in an inventory to install.",
   "key.unveiled.toggle_headlamp": "Toggle Headlamp",
   "key.categories.unveiled": "Unveiled",
-  "message.unveiled.no_battery": "No battery installed"
+  "message.unveiled.no_battery": "No battery installed",
+  "item.unveiled.night_vision_goggles": "Night Vision Goggles",
+  "tooltip.unveiled.night_vision_usage": "Wear on your head; toggle with the night vision key (default N). Sees far in the dark, in green, but bright light blinds it. Right-click a battery onto it in an inventory to install.",
+  "key.unveiled.toggle_night_vision": "Toggle Night Vision"
 }

@@ -3,7 +3,7 @@ package zeaden.unveiled;
 import zeaden.unveiled.energy.FlashlightEnergyStorage;
 import zeaden.unveiled.energy.StackEnergyStorage;
 import zeaden.unveiled.item.FlashlightItem;
-import zeaden.unveiled.network.ToggleHeadlampPayload;
+import zeaden.unveiled.network.ToggleWearablePayload;
 import net.minecraft.core.component.DataComponents;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -26,7 +26,7 @@ public final class UnveiledMod {
         ModRecipes.SERIALIZERS.register(modBus);
 
         modBus.addListener(this::registerCapabilities);
-        modBus.addListener(ToggleHeadlampPayload::register);
+        modBus.addListener(ToggleWearablePayload::register);
         modBus.addListener((FMLCommonSetupEvent e) ->
                 e.enqueueWork(() -> { DispenserBlock.registerProjectileBehavior(ModItems.FLARE.get()); DispenserBlock.registerProjectileBehavior(ModItems.FLARROW.get()); }));
 

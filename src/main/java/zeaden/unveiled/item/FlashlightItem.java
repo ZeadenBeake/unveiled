@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
  * The flashlight. Right-click toggles it. While on, it drains FE (see {@code ServerEvents}); the actual light is a
  * Veil spot light created on the client (see {@code BeamManager}).
  */
-public class FlashlightItem extends PoweredLightItem {
+public class FlashlightItem extends PoweredItem {
     public FlashlightItem(Properties properties) {
         super(properties);
     }

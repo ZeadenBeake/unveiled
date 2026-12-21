@@ -14,10 +14,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-/** Draws the headlamp on the head when it is worn in the Accessories hat slot. Load only when Accessories is present. */
+/** Draws head-worn gear on the head when it is worn in an Accessories slot. Load only when Accessories is present. */
 final class AccessoriesClientLink {
     static void register() {
         AccessoriesRendererRegistry.registerRenderer(ModItems.HEADLAMP.get(), HeadRenderer::new);
+        AccessoriesRendererRegistry.registerRenderer(ModItems.NIGHT_VISION.get(), HeadRenderer::new);
     }
 
     /**

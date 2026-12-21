@@ -38,6 +38,23 @@ flashlight, at half the drain by default.
   headlamp: only it shines, drains and answers the key.
 - Recipe: leather ×3 on top, then iron ingot, glass pane, iron ingot, with redstone below.
 
+### Night vision goggles
+
+A Veil post-processing shader that turns the dark into a bright green picture, so you can see a long way without
+carrying a light. Worn in the head slot (or the Accessories `face` slot) and toggled with the **Toggle Night Vision**
+key (default `N`). Only you see the effect.
+
+Every sight tech here has a flaw, and the goggles' are:
+- **Monochrome:** it's all green; colour is gone.
+- **Glare:** bright things clip to white and bloom into a halo, so flares, flashlight beams, lava and daylight wash the
+  view out. Standing near a flare is worse than the dark.
+- **Tunnel vision:** the picture is a circle with black round it, and it's grainy.
+- **Hungry:** 4 FE/tick by default, four times the headlamp.
+
+Same battery slot as the other lights. Recipe: leather ×3, then amethyst shard / glow ink sac / amethyst shard, then
+iron / redstone / iron. If you wear a pair in both the head slot and an Accessories slot, the head-slot pair counts.
+Tuning (client config `night_vision`): `gain`, `tunnelRadius`, `glare`, `grain`; server `nightVisionEnergyPerTick`.
+
 ### Flarrows
 
 A flare on an arrow. Fire it from **any bow or crossbow** (it's in the `minecraft:arrows` tag, so modded bows work
@@ -69,6 +86,7 @@ Disposable throwable lights, and a Veil point light that follows each one.
 | Item | Pattern |
 |------|---------|
 | Headlamp | leather ×3, then iron / glass pane / iron, redstone below |
+| Night vision goggles | leather ×3, then amethyst shard / glow ink sac / amethyst shard, iron / redstone / iron |
 | Flashlight | glass pane / iron, redstone, iron / iron (`" G "`, `"IRI"`, `" I "`) |
 | Flarrows | gunpowder + paper + arrow: 8 (+ dye for dyed); 1 arrow + 8 flares: 8; 8 flarrows + dye: recolor |
 | Flares | gunpowder + paper + stick: 8 flares; add a dye for 8 dyed flares; 8 flares + dye: recolor |

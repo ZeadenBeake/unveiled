@@ -1,6 +1,7 @@
 package zeaden.unveiled.compat;
 
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 
@@ -18,9 +19,12 @@ public final class AccessoriesCompat {
         return loaded;
     }
 
-    /** The headlamp in the player's Accessories hat slot, or {@link ItemStack#EMPTY}. */
-    public static ItemStack findHeadlamp(Player player) {
-        return isLoaded() ? AccessoriesLink.findHeadlamp(player) : ItemStack.EMPTY;
+    /**
+     * The stack of {@code item} worn in any Accessories slot that accepts it (see the {@code accessories} item tags in
+     * the data pack), or {@link ItemStack#EMPTY}.
+     */
+    public static ItemStack find(Player player, Item item) {
+        return isLoaded() ? AccessoriesLink.find(player, item) : ItemStack.EMPTY;
     }
 
     /** Client setup: draw the headlamp on the head when worn in the hat slot. */

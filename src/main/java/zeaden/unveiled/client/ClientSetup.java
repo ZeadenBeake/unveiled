@@ -5,7 +5,7 @@ import zeaden.unveiled.UnveiledMod;
 import zeaden.unveiled.ModEntities;
 import zeaden.unveiled.ModItems;
 import zeaden.unveiled.compat.AccessoriesCompat;
-import zeaden.unveiled.item.PoweredLightItem;
+import zeaden.unveiled.item.PoweredItem;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -25,9 +25,10 @@ public final class ClientSetup {
         // Lets the item model switch to the glowing-lens variant: see models/item/flashlight.json "overrides".
         event.enqueueWork(() -> {
             ResourceLocation active = ResourceLocation.fromNamespaceAndPath(UnveiledMod.MOD_ID, "active");
-            ClampedItemPropertyFunction lit = (stack, level, entity, seed) -> PoweredLightItem.isOn(stack) ? 1.0f : 0.0f;
+            ClampedItemPropertyFunction lit = (stack, level, entity, seed) -> PoweredItem.isOn(stack) ? 1.0f : 0.0f;
             ItemProperties.register(ModItems.FLASHLIGHT.get(), active, lit);
             ItemProperties.register(ModItems.HEADLAMP.get(), active, lit);
+            ItemProperties.register(ModItems.NIGHT_VISION.get(), active, lit);
             AccessoriesCompat.registerClient();
         });
     }

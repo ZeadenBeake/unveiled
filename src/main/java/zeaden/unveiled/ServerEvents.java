@@ -3,6 +3,7 @@ package zeaden.unveiled;
 import zeaden.unveiled.energy.FlashlightEnergy;
 import zeaden.unveiled.item.FlashlightItem;
 import zeaden.unveiled.item.HeadlampItem;
+import zeaden.unveiled.item.NightVisionGogglesItem;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -17,7 +18,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class ServerEvents {
     /**
      * Energy is billed in chunks rather than every tick: every change to the stack's components has to be synced to
-     * the owner and to everyone watching them, and a lit flashlight or headlamp would otherwise resend its stack 20 times a second.
+     * the owner and to everyone watching them, and a lit flashlight, headlamp or pair of goggles would otherwise resend its stack 20 times a second.
      */
     private static final int DRAIN_INTERVAL_TICKS = 10;
 
@@ -34,6 +35,10 @@ public final class ServerEvents {
         ItemStack headlamp = HeadlampItem.getEmitting(player);
         if (!headlamp.isEmpty()) {
             drain(player, headlamp, UnveiledConfig.headlampEnergyPerTick());
+        }
+        ItemStack goggles = NightVisionGogglesItem.getActive(player);
+        if (!goggles.isEmpty()) {
+            drain(player, goggles, UnveiledConfig.nightVisionEnergyPerTick());
         }
     }
 

@@ -3,7 +3,7 @@ package zeaden.unveiled.energy;
 import zeaden.unveiled.UnveiledConfig;
 import zeaden.unveiled.ModComponents;
 import zeaden.unveiled.item.BatteryItem;
-import zeaden.unveiled.item.PoweredLightItem;
+import zeaden.unveiled.item.PoweredItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -37,7 +37,7 @@ public final class FlashlightEnergy {
 
     /** Anything that can hand out FE through the standard item capability (and isn't a flashlight itself). */
     public static boolean isValidBattery(ItemStack stack) {
-        if (stack.isEmpty() || stack.getItem() instanceof PoweredLightItem) {
+        if (stack.isEmpty() || stack.getItem() instanceof PoweredItem) {
             return false;
         }
         IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM);

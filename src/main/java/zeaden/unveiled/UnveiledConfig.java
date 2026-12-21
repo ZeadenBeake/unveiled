@@ -10,6 +10,7 @@ public final class UnveiledConfig {
     private static final ModConfigSpec.IntValue BATTERY_TRANSFER;
     private static final ModConfigSpec.IntValue ENERGY_PER_TICK;
     private static final ModConfigSpec.IntValue HEADLAMP_ENERGY_PER_TICK;
+    private static final ModConfigSpec.IntValue NIGHT_VISION_ENERGY_PER_TICK;
 
     private static final ModConfigSpec.DoubleValue BEAM_RANGE;
     private static final ModConfigSpec.DoubleValue BEAM_ANGLE;
@@ -22,6 +23,11 @@ public final class UnveiledConfig {
     private static final ModConfigSpec.DoubleValue HEADLAMP_ANGLE;
     private static final ModConfigSpec.DoubleValue HEADLAMP_SOFTNESS;
     private static final ModConfigSpec.DoubleValue HEADLAMP_BRIGHTNESS;
+
+    private static final ModConfigSpec.DoubleValue NV_GAIN;
+    private static final ModConfigSpec.DoubleValue NV_TUNNEL;
+    private static final ModConfigSpec.DoubleValue NV_GLARE;
+    private static final ModConfigSpec.DoubleValue NV_GRAIN;
 
     private static final ModConfigSpec.DoubleValue FLARE_RADIUS;
     private static final ModConfigSpec.DoubleValue FLARE_BRIGHTNESS;
@@ -39,6 +45,8 @@ public final class UnveiledConfig {
                 .defineInRange("energyPerTick", 2, 0, 100_000);
         HEADLAMP_ENERGY_PER_TICK = server.comment("FE drained per tick while the headlamp is on.")
                 .defineInRange("headlampEnergyPerTick", 1, 0, 100_000);
+        NIGHT_VISION_ENERGY_PER_TICK = server.comment("FE drained per tick while the night vision goggles are on. Image intensifiers are hungry.")
+                .defineInRange("nightVisionEnergyPerTick", 4, 0, 100_000);
         server.pop();
         SERVER_SPEC = server.build();
 
@@ -66,6 +74,17 @@ public final class UnveiledConfig {
                 .defineInRange("edgeSoftness", 30.0, 0.0, 85.0);
         HEADLAMP_BRIGHTNESS = client.comment("Brightness multiplier of the headlamp.")
                 .defineInRange("brightness", 1.3, 0.1, 10.0);
+        client.pop();
+        client.push("night_vision");
+        NV_GAIN = client.comment("How hard the goggles amplify the image. Higher sees deeper into the dark, and washes out anything bright sooner.")
+                .defineInRange("gain", 7.0, 1.0, 30.0);
+        NV_TUNNEL = client.comment("Radius of the visible circle, as a fraction of the screen height. Everything outside it is black.",
+                        "Around 0.5 touches the top and bottom edges; bigger opens up the sides, smaller closes in.")
+                .defineInRange("tunnelRadius", 0.62, 0.3, 1.5);
+        NV_GLARE = client.comment("How strongly bright lights (flares, flashlights, lava, daylight) bloom and wash out the image. 0 disables it.")
+                .defineInRange("glare", 1.0, 0.0, 3.0);
+        NV_GRAIN = client.comment("Strength of the image noise.")
+                .defineInRange("grain", 0.12, 0.0, 0.5);
         client.pop();
         client.push("flare");
         FLARE_RADIUS = client.comment("How far a flare's light reaches at full brightness, in blocks.")
@@ -98,6 +117,26 @@ public final class UnveiledConfig {
 
     public static int headlampEnergyPerTick() {
         return SERVER_SPEC.isLoaded() ? HEADLAMP_ENERGY_PER_TICK.getAsInt() : 1;
+    }
+
+    public static int nightVisionEnergyPerTick() {
+        return SERVER_SPEC.isLoaded() ? NIGHT_VISION_ENERGY_PER_TICK.getAsInt() : 4;
+    }
+
+    public static float nightVisionGain() {
+        return CLIENT_SPEC.isLoaded() ? NV_GAIN.get().floatValue() : 7f;
+    }
+
+    public static float nightVisionTunnel() {
+        return CLIENT_SPEC.isLoaded() ? NV_TUNNEL.get().floatValue() : 0.62f;
+    }
+
+    public static float nightVisionGlare() {
+        return CLIENT_SPEC.isLoaded() ? NV_GLARE.get().floatValue() : 1f;
+    }
+
+    public static float nightVisionGrain() {
+        return CLIENT_SPEC.isLoaded() ? NV_GRAIN.get().floatValue() : 0.12f;
     }
 
     public static float headlampRange() {

@@ -1,0 +1,15 @@
+{
+  "parent": "unveiled:item/night_vision_goggles_base",
+  "textures": {
+    "0": "unveiled:item/night_vision_goggles_off",
+    "particle": "unveiled:item/night_vision_goggles_off"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "unveiled:active": 1
+      },
+      "model": "unveiled:item/night_vision_goggles_on"
+    }
+  ]
+}
