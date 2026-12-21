@@ -1,0 +1,90 @@
+name: Build
+
+on:
+  push:
+    branches: [main, indev]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:   # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Caches Gradle downloads (Minecraft, NeoForge, Veil) between runs.
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: ./gradlew build
+
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: unveiled-jar
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+  # Publishing:
+  #  * pushes to indev (or "Run workflow" on indev) refresh a rolling "Indev build" pre-release;
+  #  * pushing a tag like v0.1.0 publishes a permanent release, but only if the tagged commit is on main;
+  #  * main itself and pull requests only build.
+  release:
+    if: github.ref == 'refs/heads/indev' || startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4   # for CHANGELOG.md (the release notes)
+        with:
+          fetch-depth: 0          # needed to check that a tag's commit is on main
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: unveiled-jar
+          path: dist
+
+      - name: Publish tagged release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME is not on main. Merge indev into main first, then tag."
+            exit 1
+          fi
+          version="${GITHUB_REF_NAME#v}"
+          if [ ! -f "dist/unveiled-$version.jar" ]; then
+            echo "::error::dist/unveiled-$version.jar missing: mod_version in gradle.properties must be $version."
+            ls dist
+            exit 1
+          fi
+          # Use this version's section of CHANGELOG.md as the notes (v0.1.0 -> "## 0.1.0"), else auto-generate them.
+          awk -v v="$version" '/^## /{p = ($2 == v); next} p' CHANGELOG.md > notes.md
+          if [ -s notes.md ]; then
+            gh release create "$GITHUB_REF_NAME" dist/*.jar --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.jar --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+          fi
+
+      - name: Refresh rolling "Indev build" pre-release
+        if: github.ref == 'refs/heads/indev'
+        run: |
+          gh release delete indev-latest --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          gh release create indev-latest dist/*.jar --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease --title "Indev build" \
+            --notes "Automatic, unstable build of the latest commit on indev (${GITHUB_SHA::7}). For a stable, versioned release see the other releases."

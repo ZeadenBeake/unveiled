@@ -1,0 +1,34 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+description='''
+Veil-powered lighting and sight tech: a Forge Energy flashlight, flares and flarrows, and more to come.
+Lights are real deferred lights drawn by Veil (client side); they do not change block light levels.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Veil only does the lighting on the client; dedicated servers don't need it.
+[[dependencies.${mod_id}]]
+    modId="veil"
+    type="required"
+    versionRange="${veil_version_range}"
+    ordering="AFTER"
+    side="CLIENT"

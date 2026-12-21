@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "unveiled:item/flare",
+    "layer1": "unveiled:item/flare_tint"
+  }
+}

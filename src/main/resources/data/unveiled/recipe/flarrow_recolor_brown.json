@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "unveiled:flarrow_recolor",
+  "ingredients": [
+    {
+      "item": "unveiled:flarrow"
+    },
+    {
+      "item": "unveiled:flarrow"
+    },
+    {
+      "item": "unveiled:flarrow"
+    },
+    {
+      "item": "unveiled:flarrow"
+    },
+    {
+      "item": "unveiled:flarrow"
+    },
+    {
+      "item": "unveiled:flarrow"
+    },
+    {
+      "item": "unveiled:flarrow"
+    },
+    {
+      "item": "unveiled:flarrow"
+    },
+    {
+      "tag": "c:dyes/brown"
+    }
+  ],
+  "result": {
+    "id": "unveiled:flarrow",
+    "count": 8,
+    "components": {
+      "minecraft:dyed_color": {
+        "rgb": 12480050,
+        "show_in_tooltip": false
+      }
+    }
+  }
+}

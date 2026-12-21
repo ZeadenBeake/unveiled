@@ -1,0 +1,15 @@
+{
+  "item.unveiled.flashlight": "Flashlight",
+  "item.unveiled.battery": "Disposable Flashlight Battery",
+  "tooltip.unveiled.disposable": "Not rechargeable. Used up when empty.",
+  "itemGroup.unveiled": "Unveiled",
+  "tooltip.unveiled.energy": "Energy: %s / %s FE",
+  "tooltip.unveiled.battery": "Battery: %s (%s / %s FE)",
+  "tooltip.unveiled.no_battery": "No battery installed",
+  "tooltip.unveiled.usage": "Right-click to toggle. In an inventory, right-click any FE battery onto it to install.",
+  "message.unveiled.no_power": "Out of power",
+  "item.unveiled.flare": "Flare",
+  "entity.unveiled.flare": "Flare",
+  "item.unveiled.flarrow": "Flarrow",
+  "entity.unveiled.flarrow": "Flarrow"
+}
