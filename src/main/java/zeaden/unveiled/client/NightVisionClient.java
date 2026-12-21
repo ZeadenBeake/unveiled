@@ -61,6 +61,7 @@ public final class NightVisionClient {
         pipeline.getUniformSafe("NvGain").setFloat(UnveiledConfig.nightVisionGain());
         pipeline.getUniformSafe("NvTunnel").setFloat(UnveiledConfig.nightVisionTunnel());
         pipeline.getUniformSafe("NvGlare").setFloat(UnveiledConfig.nightVisionGlare());
+        pipeline.getUniformSafe("NvOverload").setFloat(UnveiledConfig.nightVisionOverload());
         pipeline.getUniformSafe("NvGrain").setFloat(UnveiledConfig.nightVisionGrain());
         pipeline.getUniformSafe("NvStarlight").setFloat(UnveiledConfig.nightVisionStarlight());
         pipeline.getUniformSafe("NvStarRange").setFloat(UnveiledConfig.nightVisionStarlightRange());

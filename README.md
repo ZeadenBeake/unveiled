@@ -48,6 +48,7 @@ Every sight tech here has a flaw, and the goggles' are:
 - **Monochrome:** it's all green; colour is gone.
 - **Glare:** bright things clip to white and bloom into a halo, so flares, flashlight beams, lava and daylight wash the
   view out. Standing near a flare is worse than the dark.
+  If the pure white is too much, `overloadBrightness` in the client config caps the whiteout at a tamer gray.
 - **Tunnel vision:** the picture is a circle with black round it, and it's grainy.
 - **Starved:** it amplifies the light that's there. With no light at all (the True Darkness mod, say) it has only a
   faint outline-and-shapes picture built from depth: no textures, and it fades out within a few dozen blocks.
@@ -55,7 +56,7 @@ Every sight tech here has a flaw, and the goggles' are:
 
 Same battery slot as the other lights. Recipe: leather ×3, then amethyst shard / glow ink sac / amethyst shard, then
 iron / redstone / iron. If you wear a pair in both the head slot and an Accessories slot, the head-slot pair counts.
-Tuning (client config `night_vision`): `gain`, `tunnelRadius`, `glare`, `grain`, `starlight`, `starlightRange`; server `nightVisionEnergyPerTick`.
+Tuning (client config `night_vision`): `gain`, `tunnelRadius`, `glare`, `overloadBrightness`, `grain`, `starlight`, `starlightRange`; server `nightVisionEnergyPerTick`.
 
 ### Flarrows
 

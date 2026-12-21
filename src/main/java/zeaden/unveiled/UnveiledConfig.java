@@ -28,6 +28,7 @@ public final class UnveiledConfig {
     private static final ModConfigSpec.DoubleValue NV_TUNNEL;
     private static final ModConfigSpec.DoubleValue NV_GLARE;
     private static final ModConfigSpec.DoubleValue NV_GRAIN;
+    private static final ModConfigSpec.DoubleValue NV_OVERLOAD_CAP;
     private static final ModConfigSpec.DoubleValue NV_STARLIGHT;
     private static final ModConfigSpec.DoubleValue NV_STARLIGHT_RANGE;
 
@@ -85,6 +86,9 @@ public final class UnveiledConfig {
                 .defineInRange("tunnelRadius", 0.62, 0.3, 1.5);
         NV_GLARE = client.comment("How strongly bright lights (flares, flashlights, lava, daylight) bloom and wash out the image. 0 disables it.")
                 .defineInRange("glare", 1.0, 0.0, 3.0);
+        NV_OVERLOAD_CAP = client.comment("How bright the whiteout from bright lights gets: 1 is pure blinding white, lower is a tamer gray.",
+                        "Like turning off a flare's flash. The image is still washed out, just not painfully.")
+                .defineInRange("overloadBrightness", 1.0, 0.2, 1.0);
         NV_GRAIN = client.comment("Strength of the image noise.")
                 .defineInRange("grain", 0.12, 0.0, 0.5);
         NV_STARLIGHT = client.comment("Where there is no light at all (the True Darkness mod, say) the goggles have nothing to amplify, so they",
@@ -149,6 +153,10 @@ public final class UnveiledConfig {
 
     public static float nightVisionStarlightRange() {
         return CLIENT_SPEC.isLoaded() ? NV_STARLIGHT_RANGE.get().floatValue() : 24f;
+    }
+
+    public static float nightVisionOverload() {
+        return CLIENT_SPEC.isLoaded() ? NV_OVERLOAD_CAP.get().floatValue() : 1f;
     }
 
     public static float nightVisionGrain() {

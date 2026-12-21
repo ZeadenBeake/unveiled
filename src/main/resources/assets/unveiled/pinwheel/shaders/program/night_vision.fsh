@@ -12,6 +12,7 @@ uniform float NvIntensity; // 0..1, how far the goggles have spooled up
 uniform float NvGain;
 uniform float NvTunnel;
 uniform float NvGlare;
+uniform float NvOverload; // brightness the overloaded sensors whiteout reaches, 1 = pure white
 uniform float NvGrain;
 uniform float NvTime;
 uniform float NvStarlight; // strength of the depth based fallback, 0 disables it
@@ -81,8 +82,10 @@ void main() {
     float star = clamp(starlight() * NvStarlight, 0.0, 1.0);
     seen = 1.0 - (1.0 - seen) * (1.0 - star);
 
-    float wash = clamp(glare() * 3.0 * NvGlare, 0.0, 1.0);
-    seen = clamp(seen + wash * 0.8, 0.0, 1.0);
+    // Overload: looking at (or next to) something bright floods the sensor, and the picture whites out toward the cap.
+    float self = smoothstep(0.7, 1.0, luma(scene));
+    float overload = smoothstep(0.0, 0.6, (glare() * 6.0 + self * 0.7) * NvGlare);
+    seen = mix(seen, max(seen, NvOverload), overload);
 
     float noise = hash(texCoord * NvResolution + fract(NvTime) * 97.0) - 0.5;
     seen = clamp(seen + noise * NvGrain * (1.0 - 0.6 * seen), 0.0, 1.0);
