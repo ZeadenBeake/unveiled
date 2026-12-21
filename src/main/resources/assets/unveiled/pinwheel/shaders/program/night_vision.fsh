@@ -44,7 +44,7 @@ float glare() {
             float angle = float(i) * 0.5235988 + float(ring) * 0.26;
             vec2 offset = vec2(cos(angle), sin(angle)) * radius * px;
             float s = luma(texture(DiffuseSampler0, texCoord + offset).rgb);
-            sum += smoothstep(0.55, 1.0, s) * weight;
+            sum += smoothstep(0.18, 0.55, s) * weight;
         }
     }
     return sum / 36.0;
@@ -83,8 +83,8 @@ void main() {
     seen = 1.0 - (1.0 - seen) * (1.0 - star);
 
     // Overload: looking at (or next to) something bright floods the sensor, and the picture whites out toward the cap.
-    float self = smoothstep(0.7, 1.0, luma(scene));
-    float overload = smoothstep(0.0, 0.6, (glare() * 6.0 + self * 0.7) * NvGlare);
+    float self = smoothstep(0.2, 0.55, luma(scene));
+    float overload = smoothstep(0.0, 0.5, (glare() * 4.0 + self * 1.2) * NvGlare);
     seen = mix(seen, max(seen, NvOverload), overload);
 
     float noise = hash(texCoord * NvResolution + fract(NvTime) * 97.0) - 0.5;
