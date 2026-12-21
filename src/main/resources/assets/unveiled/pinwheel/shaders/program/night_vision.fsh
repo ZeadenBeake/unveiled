@@ -1,20 +1,21 @@
 // Night vision goggles: an image intensifier, with the flaws of one.
 //  * it amplifies the picture and shows it as green monochrome, so colour is lost;
-//  * bright things overload the sensor: a flare or a flashlight beam floods the view with white (see nv_bright.fsh);
+//  * bright things overload the sensor: a flare or a flashlight beam floods the view with white, and a bright core throws
+//    star spikes (see nv_bright.fsh and nv_glare.fsh);
 //  * the view is a circle with black outside it (tunnel vision), and the image is grainy;
 //  * where there is no light at all (True Darkness and the like) it can't amplify anything, so it falls back on a faint
 //    "starlight" built from the depth buffer: geometry and outlines, no textures, fading out with distance.
 
 uniform sampler2D DiffuseSampler0;
 uniform sampler2D DiffuseDepthSampler;
-uniform sampler2D NvBright2;
-uniform sampler2D NvBright3;
-uniform sampler2D NvBright4;
+uniform sampler2D NvBright1;   // near-white cores, quarter size (the star spikes grow from these)
+uniform sampler2D NvOverloadBuf; // smoothed blindness level (see nv_glare.fsh)
 
 uniform float NvIntensity; // 0..1, how far the goggles have spooled up
 uniform float NvGain;
 uniform float NvTunnel;
 uniform float NvGlare;
+uniform float NvStar;     // strength of the star spikes, 0 disables them
 uniform float NvOverload; // brightness the overloaded sensors whiteout reaches, 1 = pure white
 uniform float NvGrain;
 uniform float NvTime;
@@ -36,28 +37,39 @@ float hash(vec2 p) {
     return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
-// The glare buffers are tiny, so read them through a 3x3 tent filter: plain bilinear would show their cell grid.
-vec2 smoothRead(sampler2D tex) {
-    vec2 t = 1.5 / vec2(textureSize(tex, 0));
-    vec2 sum = vec2(0.0);
+// Read the blindness buffer through a 3x3 tent filter: plain bilinear on a buffer this small would show its cell grid.
+float overloadLevel() {
+    vec2 t = 1.5 / vec2(textureSize(NvOverloadBuf, 0));
+    float sum = 0.0;
     for (int y = -1; y <= 1; y++) {
         for (int x = -1; x <= 1; x++) {
             float w = (2.0 - abs(float(x))) * (2.0 - abs(float(y)));
-            sum += w * texture(tex, texCoord + vec2(float(x), float(y)) * t).rg;
+            sum += w * texture(NvOverloadBuf, texCoord + vec2(float(x), float(y)) * t).r;
         }
     }
     return sum / 16.0;
 }
 
-// How overloaded the sensors are at this pixel, from the blurred bright buffers (see nv_bright.fsh). Lit surfaces blind
-// the area around them; a near-white core blinds far more, and out to a wide halo even from a small one.
-float glare() {
-    vec2 b2 = smoothRead(NvBright2);
-    vec2 b3 = smoothRead(NvBright3);
-    vec2 b4 = smoothRead(NvBright4);
-    float lit = b2.r * 1.5 + b3.r * 2.5 + b4.r * 3.5;
-    float core = b2.g * 16.0 + b3.g * 130.0 + b4.g * 1500.0;
-    return lit + core;
+// Diffraction spikes: a bright core throws long thin streaks along the axes and shorter ones along the diagonals.
+// Each pixel looks outward along the eight directions for a core and takes it, dimmer the further away it is, so the
+// spikes show up even for a flare a few pixels across.
+float spikes() {
+    vec2 px = 1.0 / NvResolution;
+    float best = 0.0;
+    for (int d = 0; d < 8; d++) {
+        float a = float(d) * 0.7853982;
+        vec2 dir = vec2(cos(a), sin(a));
+        int steps = (d % 2 == 0) ? 28 : 14;
+        for (int i = 1; i <= 28; i++) {
+            if (i > steps) {
+                break;
+            }
+            float f = float(i) / float(steps);
+            float core = texture(NvBright1, texCoord + dir * float(i) * 9.0 * px).g;
+            best = max(best, core * (1.0 - f) * (1.0 - f));
+        }
+    }
+    return best;
 }
 
 // Distance to the surface in blocks, or -1 for sky (nothing there to light).
@@ -92,9 +104,9 @@ void main() {
     float star = clamp(starlight() * NvStarlight, 0.0, 1.0);
     seen = 1.0 - (1.0 - seen) * (1.0 - star);
 
-    // Overload: looking at (or next to) something bright floods the sensor, and the picture whites out toward the cap.
-    float self = smoothstep(0.2, 0.55, luma(scene));
-    float overload = smoothstep(0.0, 0.5, (glare() + self * 1.2) * NvGlare);
+    // Overload: bright things flood the sensor, and the picture whites out toward the cap. Cores also throw star spikes.
+    float overload = smoothstep(0.0, 1.0, overloadLevel() * NvGlare);
+    overload = max(overload, clamp(spikes() * 1.6, 0.0, 1.0) * NvStar);
     seen = mix(seen, max(seen, NvOverload), overload);
 
     float noise = hash(texCoord * NvResolution + fract(NvTime) * 97.0) - 0.5;

@@ -31,6 +31,7 @@ public final class NightVisionClient {
     private static float intensity;
     private static float lastIntensity;
     private static boolean registered;
+    private static long lastFrameNanos;
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
@@ -61,6 +62,13 @@ public final class NightVisionClient {
         pipeline.getUniformSafe("NvGain").setFloat(UnveiledConfig.nightVisionGain());
         pipeline.getUniformSafe("NvTunnel").setFloat(UnveiledConfig.nightVisionTunnel());
         pipeline.getUniformSafe("NvGlare").setFloat(UnveiledConfig.nightVisionGlare());
+        long now = System.nanoTime();
+        float dt = lastFrameNanos == 0 ? 0.016f : Mth.clamp((now - lastFrameNanos) / 1_000_000_000f, 0f, 0.1f);
+        lastFrameNanos = now;
+        // The blindness rises fast and recovers slowly, at a rate that doesn't depend on the frame rate.
+        pipeline.getUniformSafe("NvAttack").setFloat(1f - (float) Math.exp(-dt / 0.12f));
+        pipeline.getUniformSafe("NvRelease").setFloat(1f - (float) Math.exp(-dt / 0.45f));
+        pipeline.getUniformSafe("NvStar").setFloat(UnveiledConfig.nightVisionStarSpikes());
         pipeline.getUniformSafe("NvOverload").setFloat(UnveiledConfig.nightVisionOverload());
         pipeline.getUniformSafe("NvGrain").setFloat(UnveiledConfig.nightVisionGrain());
         pipeline.getUniformSafe("NvStarlight").setFloat(UnveiledConfig.nightVisionStarlight());
