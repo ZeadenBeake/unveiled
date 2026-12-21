@@ -1,12 +1,15 @@
 // Night vision goggles: an image intensifier, with the flaws of one.
 //  * it amplifies the picture and shows it as green monochrome, so colour is lost;
-//  * bright things clip to white and bloom into a halo, so a flare or a flashlight beam washes the view out;
+//  * bright things overload the sensor: a flare or a flashlight beam floods the view with white (see nv_bright.fsh);
 //  * the view is a circle with black outside it (tunnel vision), and the image is grainy;
 //  * where there is no light at all (True Darkness and the like) it can't amplify anything, so it falls back on a faint
 //    "starlight" built from the depth buffer: geometry and outlines, no textures, fading out with distance.
 
 uniform sampler2D DiffuseSampler0;
 uniform sampler2D DiffuseDepthSampler;
+uniform sampler2D NvBright2;
+uniform sampler2D NvBright3;
+uniform sampler2D NvBright4;
 
 uniform float NvIntensity; // 0..1, how far the goggles have spooled up
 uniform float NvGain;
@@ -33,21 +36,15 @@ float hash(vec2 p) {
     return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
-// Halo from bright pixels around this one, gathered on three rings: nearby light bleeds a little, a big light bleeds far.
+// How overloaded the sensors are at this pixel, from the blurred bright buffers (see nv_bright.fsh). Lit surfaces blind
+// the area around them; a near-white core blinds a lot more, and a big one the whole view.
 float glare() {
-    vec2 px = 1.0 / NvResolution;
-    float sum = 0.0;
-    for (int ring = 0; ring < 3; ring++) {
-        float radius = (ring == 0) ? 6.0 : ((ring == 1) ? 18.0 : 42.0);
-        float weight = (ring == 0) ? 1.0 : ((ring == 1) ? 0.8 : 0.6);
-        for (int i = 0; i < 12; i++) {
-            float angle = float(i) * 0.5235988 + float(ring) * 0.26;
-            vec2 offset = vec2(cos(angle), sin(angle)) * radius * px;
-            float s = luma(texture(DiffuseSampler0, texCoord + offset).rgb);
-            sum += smoothstep(0.18, 0.55, s) * weight;
-        }
-    }
-    return sum / 36.0;
+    vec2 b2 = texture(NvBright2, texCoord).rg;
+    vec2 b3 = texture(NvBright3, texCoord).rg;
+    vec2 b4 = texture(NvBright4, texCoord).rg;
+    float lit = b2.r * 0.9 + b3.r * 1.6 + b4.r * 2.5;
+    float core = b2.g * 30.0 + b3.g * 120.0 + b4.g * 600.0;
+    return lit + core;
 }
 
 // Distance to the surface in blocks, or -1 for sky (nothing there to light).
@@ -84,7 +81,7 @@ void main() {
 
     // Overload: looking at (or next to) something bright floods the sensor, and the picture whites out toward the cap.
     float self = smoothstep(0.2, 0.55, luma(scene));
-    float overload = smoothstep(0.0, 0.5, (glare() * 4.0 + self * 1.2) * NvGlare);
+    float overload = smoothstep(0.0, 0.6, (glare() + self * 1.2) * NvGlare);
     seen = mix(seen, max(seen, NvOverload), overload);
 
     float noise = hash(texCoord * NvResolution + fract(NvTime) * 97.0) - 0.5;
