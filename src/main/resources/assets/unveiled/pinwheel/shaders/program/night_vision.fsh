@@ -39,7 +39,7 @@ float hash(vec2 p) {
 
 // Read the blindness buffer through a 3x3 tent filter: plain bilinear on a buffer this small would show its cell grid.
 float overloadLevel() {
-    vec2 t = 1.5 / vec2(textureSize(NvOverloadBuf, 0));
+    vec2 t = 1.0 / vec2(textureSize(NvOverloadBuf, 0));
     float sum = 0.0;
     for (int y = -1; y <= 1; y++) {
         for (int x = -1; x <= 1; x++) {
@@ -105,7 +105,8 @@ void main() {
     seen = 1.0 - (1.0 - seen) * (1.0 - star);
 
     // Overload: bright things flood the sensor, and the picture whites out toward the cap. Cores also throw star spikes.
-    float overload = smoothstep(0.0, 1.0, overloadLevel() * NvGlare);
+    // 1 - exp keeps climbing instead of clipping, so a small light is a soft glow and a close one a blinding wash.
+    float overload = 1.0 - exp(-overloadLevel() * NvGlare * 1.9);
     overload = max(overload, clamp(spikes() * 4.0, 0.0, 1.0) * NvStar);
     seen = mix(seen, max(seen, NvOverload), overload);
 

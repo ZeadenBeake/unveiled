@@ -17,8 +17,10 @@ void main() {
     vec3 b2 = texture(DiffuseSampler0, texCoord).rgb;
     vec3 b3 = texture(NvBright3, texCoord).rgb;
     vec3 b4 = texture(NvBright4, texCoord).rgb;
-    float lit = b2.r * 0.5 + b3.r * 0.9 + b4.r * 1.3;
-    float core = b2.b * 4.0 + b3.b * 14.0 + b4.b * 40.0;
+    float lit = b2.r * 0.8 + b3.r * 1.4 + b4.r * 2.0;
+    // Presence of a core (green) rather than its area (blue), so a small far-off flare still blooms; the coarse levels
+    // spread it wide, and a nearer, bigger flare fills more cells and blooms harder.
+    float core = b2.g * 1.5 + b3.g * 22.0 + b4.g * 300.0;
     float target = lit + core;
 
     float prev = texture(NvHist, texCoord).r;
