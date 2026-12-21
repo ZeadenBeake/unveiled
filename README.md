@@ -63,6 +63,14 @@ Same battery slot as the other lights. Recipe: leather ×3, then amethyst shard 
 iron / redstone / iron. If you wear a pair in both the head slot and an Accessories slot, the head-slot pair counts.
 Tuning (client config `night_vision`): `gain`, `tunnelRadius`, `glare`, `overloadBrightness`, `starSpikes`, `recoverySeconds`, `grain`, `starlight`, `starlightRange`; server `nightVisionEnergyPerTick`.
 
+### Sense of touch
+
+Even with no light at all, you can feel your way around. In the dark, brief pale patches (grayscale, a second or so)
+show up where each foot comes down, where you land, where you bump into a wall or knock your head, and on the surface
+you punch or mine. It is a client-only effect (nobody else sees it), it fades out wherever the surroundings are lit,
+and it works with or without the goggles. Client config `touch`: `enabled` and `echoes` (brightness, 0 turns the
+patches off).
+
 ### Flarrows
 
 A flare on an arrow. Fire it from **any bow or crossbow** (it's in the `minecraft:arrows` tag, so modded bows work

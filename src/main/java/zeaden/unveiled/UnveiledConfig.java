@@ -31,6 +31,8 @@ public final class UnveiledConfig {
     private static final ModConfigSpec.DoubleValue NV_OVERLOAD_CAP;
     private static final ModConfigSpec.DoubleValue NV_STAR;
     private static final ModConfigSpec.DoubleValue BEAM_SWAY;
+    private static final ModConfigSpec.BooleanValue TOUCH_ENABLED;
+    private static final ModConfigSpec.DoubleValue TOUCH_ECHOES;
     private static final ModConfigSpec.DoubleValue NV_RECOVERY;
     private static final ModConfigSpec.DoubleValue NV_STARLIGHT;
     private static final ModConfigSpec.DoubleValue NV_STARLIGHT_RANGE;
@@ -83,6 +85,14 @@ public final class UnveiledConfig {
                 .defineInRange("edgeSoftness", 30.0, 0.0, 85.0);
         HEADLAMP_BRIGHTNESS = client.comment("Brightness multiplier of the headlamp.")
                 .defineInRange("brightness", 1.3, 0.1, 10.0);
+        client.pop();
+        client.push("touch");
+        TOUCH_ENABLED = client.comment("A rough sense of touch in the dark: brief pale patches where you step, land, bump into a wall",
+                        "or knock your head, and on the surface you punch or mine.",
+                        "Client-only (nobody else sees it), and it fades out wherever it isn't dark.")
+                .define("enabled", true);
+        TOUCH_ECHOES = client.comment("Brightness of the footstep, bump and punch patches. 0 turns them off.")
+                .defineInRange("echoes", 1.0, 0.0, 3.0);
         client.pop();
         client.push("night_vision");
         NV_GAIN = client.comment("How hard the goggles amplify the image. Higher sees deeper into the dark, and washes out anything bright sooner.")
@@ -209,6 +219,14 @@ public final class UnveiledConfig {
 
     public static float beamSoftnessDegrees() {
         return CLIENT_SPEC.isLoaded() ? BEAM_SOFTNESS.get().floatValue() : 14f;
+    }
+
+    public static boolean touchEnabled() {
+        return !CLIENT_SPEC.isLoaded() || TOUCH_ENABLED.get();
+    }
+
+    public static float touchEchoes() {
+        return CLIENT_SPEC.isLoaded() ? TOUCH_ECHOES.get().floatValue() : 1f;
     }
 
     public static float beamSway() {
