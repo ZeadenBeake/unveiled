@@ -30,6 +30,7 @@ public final class UnveiledConfig {
     private static final ModConfigSpec.DoubleValue NV_GRAIN;
     private static final ModConfigSpec.DoubleValue NV_OVERLOAD_CAP;
     private static final ModConfigSpec.DoubleValue NV_STAR;
+    private static final ModConfigSpec.DoubleValue BEAM_SWAY;
     private static final ModConfigSpec.DoubleValue NV_RECOVERY;
     private static final ModConfigSpec.DoubleValue NV_STARLIGHT;
     private static final ModConfigSpec.DoubleValue NV_STARLIGHT_RANGE;
@@ -65,6 +66,9 @@ public final class UnveiledConfig {
                 .defineInRange("edgeSoftness", 14.0, 0.0, 85.0);
         BEAM_BRIGHTNESS = client.comment("Brightness multiplier of the beam.")
                 .defineInRange("brightness", 1.6, 0.1, 10.0);
+        BEAM_SWAY = client.comment("How much a held flashlight's beam lags behind your camera when you turn and drifts about when you don't.",
+                        "The flashlight model in your hand follows it. 0 holds the beam rock steady.")
+                .defineInRange("sway", 1.0, 0.0, 3.0);
         BEAM_SHADOWS = client.comment("Use Veil's cheap block-based occlusion so light doesn't pass through solid blocks.")
                 .define("blockShadows", true);
         BEAM_FOG = client.comment("Strength of the visible beam in the air (Veil in-scattering). 0 disables it.")
@@ -205,6 +209,10 @@ public final class UnveiledConfig {
 
     public static float beamSoftnessDegrees() {
         return CLIENT_SPEC.isLoaded() ? BEAM_SOFTNESS.get().floatValue() : 14f;
+    }
+
+    public static float beamSway() {
+        return CLIENT_SPEC.isLoaded() ? BEAM_SWAY.get().floatValue() : 1f;
     }
 
     public static float beamBrightness() {

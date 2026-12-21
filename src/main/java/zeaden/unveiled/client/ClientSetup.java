@@ -17,6 +17,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
 @EventBusSubscriber(modid = UnveiledMod.MOD_ID, value = Dist.CLIENT)
 public final class ClientSetup {
@@ -31,6 +32,12 @@ public final class ClientSetup {
             ItemProperties.register(ModItems.NIGHT_VISION.get(), active, lit);
             AccessoriesCompat.registerClient();
         });
+    }
+
+    @SubscribeEvent
+    public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+        // The flashlight in your own hand tips forward when lit and follows the beam's sway.
+        event.registerItem(new FlashlightHandTransform(), ModItems.FLASHLIGHT.get());
     }
 
     @SubscribeEvent

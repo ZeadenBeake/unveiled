@@ -12,6 +12,9 @@ light blocks are involved, so it's a real directional cone that follows your han
 ## Features
 
 - **Flashlight**: right-click to toggle. Drains FE while lit (default 2 FE/tick) and clicks off when it runs dry.
+  In your hand it tips forward to point down the beam when it's on. A hand-held light isn't rock steady: the beam
+  trails your camera a little when you turn and drifts gently when you don't, and the model in your hand follows it.
+  Client config `beam.sway` scales that (0 holds it steady). Other players see the sway too.
 - **Needs an external battery.** The flashlight and headlamp store no power of their own. They run on an installed
   battery: **any item exposing the standard NeoForge FE item capability** (`Capabilities.EnergyStorage.ITEM`). That's
   the common interface tech mods use, so Mekanism energy tablets and other mods' rechargeable batteries just work

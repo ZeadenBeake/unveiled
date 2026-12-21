@@ -43,6 +43,7 @@ public final class BeamManager {
     }
 
     private static final Map<BeamKey, LightRenderHandle<SpotLightData>> BEAMS = new HashMap<>();
+    private static long lastFrameNanos;
 
     @SubscribeEvent
     public static void onRenderStage(RenderLevelStageEvent event) {
@@ -61,6 +62,12 @@ public final class BeamManager {
         Camera camera = event.getCamera();
         Vec3 cameraPos = camera.getPosition();
         Set<BeamKey> seen = new HashSet<>();
+        Set<UUID> swaying = new HashSet<>();
+
+        long now = System.nanoTime();
+        float dt = lastFrameNanos == 0 ? 0f : Mth.clamp((now - lastFrameNanos) / 1_000_000_000f, 0f, 0.1f);
+        lastFrameNanos = now;
+        double seconds = now / 1_000_000_000.0;
 
         for (AbstractClientPlayer player : level.players()) {
             if (player.isSpectator() || player.distanceToSqr(cameraPos) > MAX_DISTANCE_SQ) {
@@ -75,10 +82,14 @@ public final class BeamManager {
                 SpotLightData light = lightFor(new BeamKey(player.getUUID(), false), seen);
                 configure(light, UnveiledConfig.beamAngleDegrees(), UnveiledConfig.beamSoftnessDegrees(),
                         UnveiledConfig.beamBrightness(), UnveiledConfig.beamRange());
+                // A hand-held light trails the camera and drifts; the first-person model follows the same offset.
+                swaying.add(player.getUUID());
+                FlashlightSway.Offset sway = FlashlightSway.update(player, player.getViewYRot(partialTick),
+                        player.getViewXRot(partialTick), dt, seconds);
                 if (firstPerson) {
-                    placeFromCamera(light, camera, side);
+                    placeFromCamera(light, camera, side, sway);
                 } else {
-                    placeFromEntity(light, player, partialTick, side);
+                    placeFromEntity(light, player, partialTick, side, sway);
                 }
             }
 
@@ -93,6 +104,8 @@ public final class BeamManager {
                 }
             }
         }
+
+        FlashlightSway.retainOnly(swaying);
 
         for (Iterator<Map.Entry<BeamKey, LightRenderHandle<SpotLightData>>> it = BEAMS.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<BeamKey, LightRenderHandle<SpotLightData>> entry = it.next();
@@ -109,6 +122,7 @@ public final class BeamManager {
     }
 
     private static void freeAll() {
+        FlashlightSway.clear();
         for (LightRenderHandle<SpotLightData> handle : BEAMS.values()) {
             handle.free();
         }
@@ -141,7 +155,7 @@ public final class BeamManager {
     }
 
     /** Your own flashlight in first person: aim exactly where the camera looks, emit from near the held item. */
-    private static void placeFromCamera(SpotLightData light, Camera camera, float side) {
+    private static void placeFromCamera(SpotLightData light, Camera camera, float side, FlashlightSway.Offset sway) {
         Vector3f look = new Vector3f(camera.getLookVector());
         Vector3f left = new Vector3f(camera.getLeftVector());
         Vector3f up = new Vector3f(camera.getUpVector());
@@ -150,13 +164,20 @@ public final class BeamManager {
                 pos.x + look.x * 0.35 - left.x * 0.28 * side - up.x * 0.22,
                 pos.y + look.y * 0.35 - left.y * 0.28 * side - up.y * 0.22,
                 pos.z + look.z * 0.35 - left.z * 0.28 * side - up.z * 0.22);
+        // Knock the aim off the camera direction: right is a turn clockwise seen from above (about -up), down is a
+        // turn about the camera's left axis.
+        look.rotateAxis(-sway.yaw() * Mth.DEG_TO_RAD, up.x, up.y, up.z);
+        left.rotateAxis(-sway.yaw() * Mth.DEG_TO_RAD, up.x, up.y, up.z);
+        look.rotateAxis(sway.pitch() * Mth.DEG_TO_RAD, left.x, left.y, left.z);
+        up.rotateAxis(sway.pitch() * Mth.DEG_TO_RAD, left.x, left.y, left.z);
         aim(light, look, up);
     }
 
     /** Everyone else (and yourself in third person): interpolated head orientation, emitting from about hand height. */
-    private static void placeFromEntity(SpotLightData light, AbstractClientPlayer player, float partialTick, float side) {
-        float yaw = player.getViewYRot(partialTick) * Mth.DEG_TO_RAD;
-        float pitch = player.getViewXRot(partialTick) * Mth.DEG_TO_RAD;
+    private static void placeFromEntity(SpotLightData light, AbstractClientPlayer player, float partialTick, float side,
+                                        FlashlightSway.Offset sway) {
+        float yaw = (player.getViewYRot(partialTick) + sway.yaw()) * Mth.DEG_TO_RAD;
+        float pitch = Mth.clamp(player.getViewXRot(partialTick) + sway.pitch(), -90f, 90f) * Mth.DEG_TO_RAD;
         float sy = Mth.sin(yaw), cy = Mth.cos(yaw), sp = Mth.sin(pitch), cp = Mth.cos(pitch);
         Vector3f look = new Vector3f(-sy * cp, -sp, cy * cp);
         Vector3f up = new Vector3f(-sy * sp, cp, cy * sp);
