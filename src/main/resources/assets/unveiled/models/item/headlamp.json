@@ -1,0 +1,15 @@
+{
+  "parent": "unveiled:item/headlamp_base",
+  "textures": {
+    "0": "unveiled:item/headlamp_off",
+    "particle": "unveiled:item/headlamp_off"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "unveiled:active": 1
+      },
+      "model": "unveiled:item/headlamp_on"
+    }
+  ]
+}

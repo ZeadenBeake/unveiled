@@ -3,6 +3,7 @@ package zeaden.unveiled.client;
 import zeaden.unveiled.UnveiledConfig;
 import zeaden.unveiled.UnveiledMod;
 import zeaden.unveiled.item.FlashlightItem;
+import zeaden.unveiled.item.HeadlampItem;
 import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.api.client.render.light.data.SpotLightData;
 import foundry.veil.api.client.render.light.renderer.LightRenderHandle;
@@ -22,20 +23,26 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Vector3f;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * Owns one Veil {@link SpotLightData} per player who is holding a lit flashlight, and keeps it glued to that player's
- * hand every frame. No vanilla light sources (or light-level tricks) are involved: it's all Veil's deferred lighting.
+ * Owns one Veil {@link SpotLightData} per lit flashlight (held) and per lit headlamp (worn), and keeps each glued to
+ * its player every frame. No vanilla light sources (or light-level tricks) are involved: it's all Veil's deferred lighting.
  */
 @EventBusSubscriber(modid = UnveiledMod.MOD_ID, value = Dist.CLIENT)
 public final class BeamManager {
     /** Don't bother lighting up flashlights that are further away than this (squared). */
     private static final double MAX_DISTANCE_SQ = 96.0 * 96.0;
 
-    private static final Map<UUID, LightRenderHandle<SpotLightData>> BEAMS = new HashMap<>();
+    /** A player can have a flashlight and a headlamp lit at once, so each gets its own light. */
+    private record BeamKey(UUID player, boolean head) {
+    }
+
+    private static final Map<BeamKey, LightRenderHandle<SpotLightData>> BEAMS = new HashMap<>();
 
     @SubscribeEvent
     public static void onRenderStage(RenderLevelStageEvent event) {
@@ -53,35 +60,43 @@ public final class BeamManager {
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Camera camera = event.getCamera();
         Vec3 cameraPos = camera.getPosition();
-        Map<UUID, Boolean> seen = new HashMap<>();
+        Set<BeamKey> seen = new HashSet<>();
 
         for (AbstractClientPlayer player : level.players()) {
-            InteractionHand hand = FlashlightItem.getEmittingHand(player);
-            if (hand == null || player.isSpectator() || player.distanceToSqr(cameraPos) > MAX_DISTANCE_SQ) {
+            if (player.isSpectator() || player.distanceToSqr(cameraPos) > MAX_DISTANCE_SQ) {
                 continue;
             }
-            LightRenderHandle<SpotLightData> handle = BEAMS.get(player.getUUID());
-            if (handle == null || !handle.isValid()) {
-                handle = VeilRenderSystem.renderer().getLightRenderer().addLight(new SpotLightData());
-                BEAMS.put(player.getUUID(), handle);
-            }
-            boolean rightSide = (hand == InteractionHand.MAIN_HAND) == (player.getMainArm() == HumanoidArm.RIGHT);
-            float side = rightSide ? 1f : -1f;
             boolean firstPerson = player == mc.player && mc.options.getCameraType().isFirstPerson();
 
-            SpotLightData light = handle.getLightData();
-            configure(light);
-            if (firstPerson) {
-                placeFromCamera(light, camera, side);
-            } else {
-                placeFromEntity(light, player, partialTick, side);
+            InteractionHand hand = FlashlightItem.getEmittingHand(player);
+            if (hand != null) {
+                boolean rightSide = (hand == InteractionHand.MAIN_HAND) == (player.getMainArm() == HumanoidArm.RIGHT);
+                float side = rightSide ? 1f : -1f;
+                SpotLightData light = lightFor(new BeamKey(player.getUUID(), false), seen);
+                configure(light, UnveiledConfig.beamAngleDegrees(), UnveiledConfig.beamSoftnessDegrees(),
+                        UnveiledConfig.beamBrightness(), UnveiledConfig.beamRange());
+                if (firstPerson) {
+                    placeFromCamera(light, camera, side);
+                } else {
+                    placeFromEntity(light, player, partialTick, side);
+                }
             }
-            seen.put(player.getUUID(), Boolean.TRUE);
+
+            if (!HeadlampItem.getEmitting(player).isEmpty()) {
+                SpotLightData light = lightFor(new BeamKey(player.getUUID(), true), seen);
+                configure(light, UnveiledConfig.headlampAngleDegrees(), UnveiledConfig.headlampSoftnessDegrees(),
+                        UnveiledConfig.headlampBrightness(), UnveiledConfig.headlampRange());
+                if (firstPerson) {
+                    placeHeadFromCamera(light, camera);
+                } else {
+                    placeHeadFromEntity(light, player, partialTick);
+                }
+            }
         }
 
-        for (Iterator<Map.Entry<UUID, LightRenderHandle<SpotLightData>>> it = BEAMS.entrySet().iterator(); it.hasNext(); ) {
-            Map.Entry<UUID, LightRenderHandle<SpotLightData>> entry = it.next();
-            if (!seen.containsKey(entry.getKey())) {
+        for (Iterator<Map.Entry<BeamKey, LightRenderHandle<SpotLightData>>> it = BEAMS.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<BeamKey, LightRenderHandle<SpotLightData>> entry = it.next();
+            if (!seen.contains(entry.getKey())) {
                 entry.getValue().free();
                 it.remove();
             }
@@ -100,15 +115,27 @@ public final class BeamManager {
         BEAMS.clear();
     }
 
-    private static void configure(SpotLightData light) {
+    /** The live light for {@code key} (created on first use), marked as still wanted this frame. */
+    private static SpotLightData lightFor(BeamKey key, Set<BeamKey> seen) {
+        LightRenderHandle<SpotLightData> handle = BEAMS.get(key);
+        if (handle == null || !handle.isValid()) {
+            handle = VeilRenderSystem.renderer().getLightRenderer().addLight(new SpotLightData());
+            BEAMS.put(key, handle);
+        }
+        seen.add(key);
+        return handle.getLightData();
+    }
+
+    private static void configure(SpotLightData light, float angleDegrees, float softnessDegrees, float brightness,
+                                  float range) {
         // Veil spot light: `size` is the outer half-angle of the cone, `angle` the width of the soft edge inside it.
-        float outer = (float) Math.toRadians(UnveiledConfig.beamAngleDegrees());
-        float soft = Mth.clamp((float) Math.toRadians(UnveiledConfig.beamSoftnessDegrees()), 0.01f, outer);
+        float outer = (float) Math.toRadians(angleDegrees);
+        float soft = Mth.clamp((float) Math.toRadians(softnessDegrees), 0.01f, outer);
         light.setColor(1.0f, 0.94f, 0.82f)
-                .setBrightness(UnveiledConfig.beamBrightness())
+                .setBrightness(brightness)
                 .setSize(outer)
                 .setAngle(soft)
-                .setDistance(UnveiledConfig.beamRange())
+                .setDistance(range)
                 .setOcclusionEnabled(UnveiledConfig.beamShadows())
                 .setInscatteringStrength(UnveiledConfig.beamVisibility());
     }
@@ -140,6 +167,34 @@ public final class BeamManager {
                 eye.x + look.x * 0.35 + right.x * 0.3 * side - up.x * 0.3,
                 eye.y + look.y * 0.35 + right.y * 0.3 * side - up.y * 0.3,
                 eye.z + look.z * 0.35 + right.z * 0.3 * side - up.z * 0.3);
+        aim(light, look, up);
+    }
+
+    /** Your own headlamp in first person: a little above the eyes, aimed where the camera looks. */
+    private static void placeHeadFromCamera(SpotLightData light, Camera camera) {
+        Vector3f look = new Vector3f(camera.getLookVector());
+        Vector3f up = new Vector3f(camera.getUpVector());
+        Vec3 pos = camera.getPosition();
+        light.getPositionMutable().set(
+                pos.x + look.x * 0.3 + up.x * 0.18,
+                pos.y + look.y * 0.3 + up.y * 0.18,
+                pos.z + look.z * 0.3 + up.z * 0.18);
+        aim(light, look, up);
+    }
+
+    /** Everyone else (and yourself in third person): from the forehead, along the interpolated head orientation. */
+    private static void placeHeadFromEntity(SpotLightData light, AbstractClientPlayer player, float partialTick) {
+        float yaw = player.getViewYRot(partialTick) * Mth.DEG_TO_RAD;
+        float pitch = player.getViewXRot(partialTick) * Mth.DEG_TO_RAD;
+        float sy = Mth.sin(yaw), cy = Mth.cos(yaw), sp = Mth.sin(pitch), cp = Mth.cos(pitch);
+        Vector3f look = new Vector3f(-sy * cp, -sp, cy * cp);
+        Vector3f up = new Vector3f(-sy * sp, cp, cy * sp);
+
+        Vec3 eye = player.getEyePosition(partialTick);
+        light.getPositionMutable().set(
+                eye.x + look.x * 0.3 + up.x * 0.18,
+                eye.y + look.y * 0.3 + up.y * 0.18,
+                eye.z + look.z * 0.3 + up.z * 0.18);
         aim(light, look, up);
     }
 

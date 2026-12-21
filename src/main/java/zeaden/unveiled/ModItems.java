@@ -5,6 +5,7 @@ import zeaden.unveiled.item.BatteryItem;
 import zeaden.unveiled.item.FlareItem;
 import zeaden.unveiled.item.FlarrowItem;
 import zeaden.unveiled.item.FlashlightItem;
+import zeaden.unveiled.item.HeadlampItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -25,6 +26,8 @@ public final class ModItems {
 
     public static final DeferredItem<FlashlightItem> FLASHLIGHT =
             ITEMS.registerItem("flashlight", FlashlightItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<HeadlampItem> HEADLAMP =
+            ITEMS.registerItem("headlamp", HeadlampItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<BatteryItem> BATTERY =
             ITEMS.registerItem("battery", BatteryItem::new, new Item.Properties().stacksTo(1));
 
@@ -40,6 +43,8 @@ public final class ModItems {
             .displayItems((params, output) -> {
                 output.accept(FLASHLIGHT.get());
                 output.accept(chargedFlashlight());
+                output.accept(HEADLAMP.get());
+                output.accept(charged(HEADLAMP.get()));
                 output.accept(chargedBattery());
                 output.accept(FLARE.get());
                 for (DyeColor dye : DyeColor.values()) {
@@ -53,7 +58,11 @@ public final class ModItems {
             .build());
 
     public static ItemStack chargedFlashlight() {
-        ItemStack stack = new ItemStack(FLASHLIGHT.get());
+        return charged(FLASHLIGHT.get());
+    }
+
+    private static ItemStack charged(Item light) {
+        ItemStack stack = new ItemStack(light);
         stack.set(ModComponents.ENERGY.get(), FlashlightEnergy.internalCapacity());
         return stack;
     }

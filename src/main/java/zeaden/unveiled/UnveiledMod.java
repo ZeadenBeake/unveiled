@@ -3,6 +3,7 @@ package zeaden.unveiled;
 import zeaden.unveiled.energy.FlashlightEnergyStorage;
 import zeaden.unveiled.energy.StackEnergyStorage;
 import zeaden.unveiled.item.FlashlightItem;
+import zeaden.unveiled.network.ToggleHeadlampPayload;
 import net.minecraft.core.component.DataComponents;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -25,6 +26,7 @@ public final class UnveiledMod {
         ModRecipes.SERIALIZERS.register(modBus);
 
         modBus.addListener(this::registerCapabilities);
+        modBus.addListener(ToggleHeadlampPayload::register);
         modBus.addListener((FMLCommonSetupEvent e) ->
                 e.enqueueWork(() -> { DispenserBlock.registerProjectileBehavior(ModItems.FLARE.get()); DispenserBlock.registerProjectileBehavior(ModItems.FLARROW.get()); }));
 
@@ -37,7 +39,7 @@ public final class UnveiledMod {
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
         // Anything that speaks FE (cables, chargers, other mods' machines) can charge these items.
         event.registerItem(Capabilities.EnergyStorage.ITEM,
-                (stack, ctx) -> new FlashlightEnergyStorage(stack), ModItems.FLASHLIGHT.get());
+                (stack, ctx) -> new FlashlightEnergyStorage(stack), ModItems.FLASHLIGHT.get(), ModItems.HEADLAMP.get());
         event.registerItem(Capabilities.EnergyStorage.ITEM,
                 // Disposable: it can be drained but never recharged.
                 (stack, ctx) -> new StackEnergyStorage(stack, UnveiledConfig.batteryCapacity(),

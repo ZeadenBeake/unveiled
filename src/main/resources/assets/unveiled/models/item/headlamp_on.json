@@ -1,0 +1,7 @@
+{
+  "parent": "unveiled:item/headlamp_base",
+  "textures": {
+    "0": "unveiled:item/headlamp_on",
+    "particle": "unveiled:item/headlamp_on"
+  }
+}

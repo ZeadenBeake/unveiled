@@ -2,6 +2,7 @@ package zeaden.unveiled;
 
 import zeaden.unveiled.energy.FlashlightEnergy;
 import zeaden.unveiled.item.FlashlightItem;
+import zeaden.unveiled.item.HeadlampItem;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -16,21 +17,28 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class ServerEvents {
     /**
      * Energy is billed in chunks rather than every tick: every change to the stack's components has to be synced to
-     * the owner and to everyone watching them, and a lit flashlight would otherwise resend its stack 20 times a second.
+     * the owner and to everyone watching them, and a lit flashlight or headlamp would otherwise resend its stack 20 times a second.
      */
     private static final int DRAIN_INTERVAL_TICKS = 10;
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % DRAIN_INTERVAL_TICKS != 0) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % DRAIN_INTERVAL_TICKS != 0
+                || player.getAbilities().instabuild) {
             return;
         }
         InteractionHand hand = FlashlightItem.getEmittingHand(player);
-        if (hand == null || player.getAbilities().instabuild) {
-            return;
+        if (hand != null) {
+            drain(player, player.getItemInHand(hand), UnveiledConfig.energyPerTick());
         }
-        ItemStack stack = player.getItemInHand(hand);
-        int wanted = UnveiledConfig.energyPerTick() * DRAIN_INTERVAL_TICKS;
+        ItemStack headlamp = HeadlampItem.getEmitting(player);
+        if (!headlamp.isEmpty()) {
+            drain(player, headlamp, UnveiledConfig.headlampEnergyPerTick());
+        }
+    }
+
+    private static void drain(ServerPlayer player, ItemStack stack, int perTick) {
+        int wanted = perTick * DRAIN_INTERVAL_TICKS;
         int got = FlashlightEnergy.drain(stack, wanted);
         if (got < wanted || FlashlightEnergy.stored(stack) <= 0) {
             stack.set(ModComponents.ACTIVE.get(), false);

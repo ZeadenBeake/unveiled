@@ -11,5 +11,9 @@
   "item.unveiled.flare": "Flare",
   "entity.unveiled.flare": "Flare",
   "item.unveiled.flarrow": "Flarrow",
-  "entity.unveiled.flarrow": "Flarrow"
+  "entity.unveiled.flarrow": "Flarrow",
+  "item.unveiled.headlamp": "Headlamp",
+  "tooltip.unveiled.headlamp_usage": "Wear on your head. Toggle with the headlamp key (default H).",
+  "key.unveiled.toggle_headlamp": "Toggle Headlamp",
+  "key.categories.unveiled": "Unveiled"
 }

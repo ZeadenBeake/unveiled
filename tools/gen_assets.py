@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates the flashlight/battery item models and textures. Original work, released under the project's MIT license.
+Generates the flashlight/headlamp/battery item models and textures. Original work, released under the project's MIT license.
 
     python3 tools/gen_assets.py
 
@@ -69,6 +69,31 @@ DISPLAY = {
     "gui": {"rotation": [30, 225, 0], "translation": [0, -0.5, 0], "scale": [0.95, 0.95, 0.95]},
     "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.6, 0.6, 0.6]},
     "fixed": {"rotation": [0, 0, 0], "translation": [0, -1, 0], "scale": [0.9, 0.9, 0.9]},
+}
+
+# ---- headlamp ------------------------------------------------------------------------------------------------------
+# Worn on the head, so the model is sized for vanilla's head-layer rendering: the layer scales the model by 0.625 and
+# centres it on the head, so the 8px player head is about 12.8 model units wide (x and z 1.6..14.4). The band is a ring
+# just outside that, high on the forehead; the lamp sits on the north face, which is the player's front.
+HEADLAMP_ELEMENTS = [
+    cube([0.4, 11.2, 0.4], [15.6, 13.6, 1.4], "rubber"),     # front of the band
+    cube([0.4, 11.2, 14.6], [15.6, 13.6, 15.6], "rubber"),   # back
+    cube([0.4, 11.2, 1.4], [1.4, 13.6, 14.6], "rubber"),     # left
+    cube([14.6, 11.2, 1.4], [15.6, 13.6, 14.6], "rubber"),   # right
+    cube([5.5, 11.0, -0.4], [10.5, 13.8, 0.4], "casing"),    # lamp housing
+    cube([6.2, 11.6, -0.8], [9.8, 13.2, -0.4], "lens"),      # lens
+]
+
+HEADLAMP_DISPLAY = {
+    **{k: v for k, v in DISPLAY.items() if k in ("gui", "ground", "fixed")},
+    "gui": {"rotation": [30, 225, 0], "translation": [0, -6, 0], "scale": [0.95, 0.95, 0.95]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, -2, 0], "scale": [0.5, 0.5, 0.5]},
+    "fixed": {"rotation": [0, 180, 0], "translation": [0, -5, 0], "scale": [0.9, 0.9, 0.9]},
+    "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, -2, 2], "scale": [0.5, 0.5, 0.5]},
+    "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, -2, 2], "scale": [0.5, 0.5, 0.5]},
+    "firstperson_righthand": {"rotation": [0, 0, 0], "translation": [0, -3, 2], "scale": [0.5, 0.5, 0.5]},
+    "firstperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, -3, 2], "scale": [0.5, 0.5, 0.5]},
+    "head": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
 }
 
 # ---- flashlight ----------------------------------------------------------------------------------------------------
@@ -181,6 +206,9 @@ def main():
             "button": (200, 40, 40), "band": (225, 170, 30), "terminal": (190, 192, 198)}
     make_texture(os.path.join(tex_dir, "flashlight_off.png"), {**base, "lens": (70, 100, 112)}, 1)
     make_texture(os.path.join(tex_dir, "flashlight_on.png"), {**base, "lens": (255, 247, 210), "metal": (172, 178, 186)}, 1)
+    strap = {**base, "rubber": (92, 62, 40), "casing": (150, 156, 166)}
+    make_texture(os.path.join(tex_dir, "headlamp_off.png"), {**strap, "lens": (70, 100, 112)}, 3)
+    make_texture(os.path.join(tex_dir, "headlamp_on.png"), {**strap, "lens": (255, 247, 210)}, 3)
     make_texture(os.path.join(tex_dir, "battery.png"),
                  {**base, "casing": (38, 120, 70), "lens": (70, 100, 112), "band": (225, 175, 35), "button": (200, 40, 40)}, 2)
 
@@ -204,6 +232,15 @@ def main():
           {"parent": f"{MODID}:item/flashlight_base",
            "textures": {"0": f"{MODID}:item/flashlight_off", "particle": f"{MODID}:item/flashlight_off"},
            "overrides": [{"predicate": {f"{MODID}:active": 1}, "model": f"{MODID}:item/flashlight_on"}]})
+    write(os.path.join(mdl_dir, "headlamp_base.json"), {"display": HEADLAMP_DISPLAY, "gui_light": "side",
+                                                         "elements": HEADLAMP_ELEMENTS})
+    write(os.path.join(mdl_dir, "headlamp_on.json"),
+          {"parent": f"{MODID}:item/headlamp_base",
+           "textures": {"0": f"{MODID}:item/headlamp_on", "particle": f"{MODID}:item/headlamp_on"}})
+    write(os.path.join(mdl_dir, "headlamp.json"),
+          {"parent": f"{MODID}:item/headlamp_base",
+           "textures": {"0": f"{MODID}:item/headlamp_off", "particle": f"{MODID}:item/headlamp_off"},
+           "overrides": [{"predicate": {f"{MODID}:active": 1}, "model": f"{MODID}:item/headlamp_on"}]})
     write(os.path.join(mdl_dir, "battery.json"),
           {"parent": f"{MODID}:item/upright_display", "elements": BATTERY_ELEMENTS,
            "textures": {"0": f"{MODID}:item/battery", "particle": f"{MODID}:item/battery"}})

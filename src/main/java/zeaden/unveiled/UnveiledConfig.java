@@ -10,6 +10,7 @@ public final class UnveiledConfig {
     private static final ModConfigSpec.IntValue BATTERY_CAPACITY;
     private static final ModConfigSpec.IntValue BATTERY_TRANSFER;
     private static final ModConfigSpec.IntValue ENERGY_PER_TICK;
+    private static final ModConfigSpec.IntValue HEADLAMP_ENERGY_PER_TICK;
 
     private static final ModConfigSpec.DoubleValue BEAM_RANGE;
     private static final ModConfigSpec.DoubleValue BEAM_ANGLE;
@@ -17,6 +18,11 @@ public final class UnveiledConfig {
     private static final ModConfigSpec.DoubleValue BEAM_BRIGHTNESS;
     private static final ModConfigSpec.BooleanValue BEAM_SHADOWS;
     private static final ModConfigSpec.DoubleValue BEAM_FOG;
+
+    private static final ModConfigSpec.DoubleValue HEADLAMP_RANGE;
+    private static final ModConfigSpec.DoubleValue HEADLAMP_ANGLE;
+    private static final ModConfigSpec.DoubleValue HEADLAMP_SOFTNESS;
+    private static final ModConfigSpec.DoubleValue HEADLAMP_BRIGHTNESS;
 
     private static final ModConfigSpec.DoubleValue FLARE_RADIUS;
     private static final ModConfigSpec.DoubleValue FLARE_BRIGHTNESS;
@@ -34,6 +40,8 @@ public final class UnveiledConfig {
                 .defineInRange("transferRate", 1_000, 1, Integer.MAX_VALUE);
         ENERGY_PER_TICK = server.comment("FE drained per tick while the flashlight is on (20 ticks = 1 second).")
                 .defineInRange("energyPerTick", 2, 0, 100_000);
+        HEADLAMP_ENERGY_PER_TICK = server.comment("FE drained per tick while the headlamp is on. It shares the flashlight's buffer size and battery rules.")
+                .defineInRange("headlampEnergyPerTick", 1, 0, 100_000);
         server.pop();
         SERVER_SPEC = server.build();
 
@@ -51,6 +59,16 @@ public final class UnveiledConfig {
                 .define("blockShadows", true);
         BEAM_FOG = client.comment("Strength of the visible beam in the air (Veil in-scattering). 0 disables it.")
                 .defineInRange("beamVisibility", 0.0, 0.0, 5.0);
+        client.pop();
+        client.push("headlamp");
+        HEADLAMP_RANGE = client.comment("How far the headlamp reaches, in blocks. Shorter than the flashlight by design.")
+                .defineInRange("range", 14.0, 4.0, 128.0);
+        HEADLAMP_ANGLE = client.comment("Outer half-angle of the headlamp cone, in degrees. Wider than the flashlight.")
+                .defineInRange("coneAngle", 55.0, 5.0, 85.0);
+        HEADLAMP_SOFTNESS = client.comment("Width of the soft edge of the headlamp cone, in degrees (clamped to the cone angle).")
+                .defineInRange("edgeSoftness", 30.0, 0.0, 85.0);
+        HEADLAMP_BRIGHTNESS = client.comment("Brightness multiplier of the headlamp.")
+                .defineInRange("brightness", 1.3, 0.1, 10.0);
         client.pop();
         client.push("flare");
         FLARE_RADIUS = client.comment("How far a flare's light reaches at full brightness, in blocks.")
@@ -83,6 +101,26 @@ public final class UnveiledConfig {
 
     public static int energyPerTick() {
         return SERVER_SPEC.isLoaded() ? ENERGY_PER_TICK.getAsInt() : 2;
+    }
+
+    public static int headlampEnergyPerTick() {
+        return SERVER_SPEC.isLoaded() ? HEADLAMP_ENERGY_PER_TICK.getAsInt() : 1;
+    }
+
+    public static float headlampRange() {
+        return CLIENT_SPEC.isLoaded() ? HEADLAMP_RANGE.get().floatValue() : 14f;
+    }
+
+    public static float headlampAngleDegrees() {
+        return CLIENT_SPEC.isLoaded() ? HEADLAMP_ANGLE.get().floatValue() : 55f;
+    }
+
+    public static float headlampSoftnessDegrees() {
+        return CLIENT_SPEC.isLoaded() ? HEADLAMP_SOFTNESS.get().floatValue() : 30f;
+    }
+
+    public static float headlampBrightness() {
+        return CLIENT_SPEC.isLoaded() ? HEADLAMP_BRIGHTNESS.get().floatValue() : 1.3f;
     }
 
     public static float beamRange() {

@@ -4,8 +4,9 @@ import zeaden.unveiled.FlareColors;
 import zeaden.unveiled.UnveiledMod;
 import zeaden.unveiled.ModEntities;
 import zeaden.unveiled.ModItems;
-import zeaden.unveiled.item.FlashlightItem;
+import zeaden.unveiled.item.PoweredLightItem;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -21,9 +22,12 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         // Lets the item model switch to the glowing-lens variant: see models/item/flashlight.json "overrides".
-        event.enqueueWork(() -> ItemProperties.register(ModItems.FLASHLIGHT.get(),
-                ResourceLocation.fromNamespaceAndPath(UnveiledMod.MOD_ID, "active"),
-                (stack, level, entity, seed) -> FlashlightItem.isOn(stack) ? 1.0f : 0.0f));
+        event.enqueueWork(() -> {
+            ResourceLocation active = ResourceLocation.fromNamespaceAndPath(UnveiledMod.MOD_ID, "active");
+            ClampedItemPropertyFunction lit = (stack, level, entity, seed) -> PoweredLightItem.isOn(stack) ? 1.0f : 0.0f;
+            ItemProperties.register(ModItems.FLASHLIGHT.get(), active, lit);
+            ItemProperties.register(ModItems.HEADLAMP.get(), active, lit);
+        });
     }
 
     @SubscribeEvent
