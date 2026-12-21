@@ -36,7 +36,7 @@ import java.util.List;
 public final class TouchSense {
     private static final int MAX_PULSES = 24;
     /** Veil's brightness units are large; this puts the config's 1.0 at a sensible faint level. */
-    private static final float PULSE_BASE_BRIGHTNESS = 8.0f;
+    private static final float PULSE_BASE_BRIGHTNESS = 12.0f;
 
     /** One patch of light, fading over {@code duration} ticks. */
     private static final class Pulse {
@@ -99,7 +99,7 @@ public final class TouchSense {
                 && hit.getType() == HitResult.Type.BLOCK) {
             if (--mineCooldown <= 0) {
                 mineCooldown = 6;
-                touchSurface(hit, 0.4f * echoes, 1.3f, 12);
+                touchSurface(hit, 0.4f * echoes, 0.6f, 12);
             }
         } else {
             mineCooldown = 0;
@@ -116,7 +116,7 @@ public final class TouchSense {
             return;
         }
         if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
-            touchSurface(hit, 0.6f * echoes, 1.4f, 14);
+            touchSurface(hit, 0.6f * echoes, 0.7f, 14);
         }
     }
 
@@ -139,15 +139,15 @@ public final class TouchSense {
         float yaw = player.getYRot() * Mth.DEG_TO_RAD;
         Vec3 forward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
         Vec3 right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
-        Vec3 foot = pos.add(forward.scale(0.15)).add(right.scale(rightFoot ? 0.17 : -0.17)).add(0, 0.18, 0);
-        float strength = player.isCrouching() ? 0.35f : player.isSprinting() ? 0.7f : 0.55f;
-        addPulse(new Pulse(foot, strength * echoes, player.isCrouching() ? 1.0f : 1.3f, 18));
+        Vec3 foot = pos.add(forward.scale(0.5)).add(right.scale(rightFoot ? 0.17 : -0.17)).add(0, 0.1, 0);
+        float strength = player.isCrouching() ? 0.5f : player.isSprinting() ? 0.95f : 0.7f;
+        addPulse(new Pulse(foot, strength * echoes, player.isCrouching() ? 0.6f : 0.8f, 18));
     }
 
     private static void trackLanding(LocalPlayer player, float echoes) {
         if (player.onGround() && !wasOnGround && lastFall > 0.6f) {
             float strength = Math.min(0.9f, 0.45f + lastFall * 0.15f);
-            addPulse(new Pulse(player.position().add(0, 0.2, 0), strength * echoes, 2.2f, 22));
+            addPulse(new Pulse(player.position().add(0, 0.2, 0), strength * echoes, 1.1f, 22));
         }
         wasOnGround = player.onGround();
         lastFall = player.fallDistance;
@@ -172,7 +172,7 @@ public final class TouchSense {
                     BlockHitResult hit = level.clip(new ClipContext(from, from.add(dir.scale(0.9)),
                             ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
                     if (hit.getType() == HitResult.Type.BLOCK) {
-                        touchSurface(hit, 0.6f * echoes, 1.5f, 20);
+                        touchSurface(hit, 0.6f * echoes, 0.8f, 20);
                         bumpCooldown = 10;
                         break;
                     }
@@ -184,7 +184,7 @@ public final class TouchSense {
         // Knocking your head on a ceiling while jumping.
         boolean head = player.verticalCollision && !player.verticalCollisionBelow && !player.onGround();
         if (head && !wasHeadBump && bumpCooldown == 0) {
-            addPulse(new Pulse(player.position().add(0, player.getBbHeight() + 0.05, 0), 0.5f * echoes, 1.5f, 20));
+            addPulse(new Pulse(player.position().add(0, player.getBbHeight() + 0.05, 0), 0.5f * echoes, 0.8f, 20));
             bumpCooldown = 10;
         }
         wasHeadBump = head;
@@ -193,7 +193,7 @@ public final class TouchSense {
     /** A patch of light just off the face of the block that was touched. */
     private static void touchSurface(BlockHitResult hit, float strength, float radius, int duration) {
         Vec3 normal = Vec3.atLowerCornerOf(hit.getDirection().getNormal());
-        addPulse(new Pulse(hit.getLocation().add(normal.scale(0.18)), strength, radius, duration));
+        addPulse(new Pulse(hit.getLocation().add(normal.scale(0.1)), strength, radius, duration));
     }
 
     private static void addPulse(Pulse pulse) {
